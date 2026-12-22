@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#0f172a;--card:#1e293b;--card2:#273549;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--purple:#a855f7;--border:#334155}
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273549;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--border:#334155}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding-bottom:74px;font-size:14px}
 header{position:sticky;top:0;z-index:30;background:#0f172aee;backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -28,66 +28,70 @@ h3{margin:0 0 6px;font-size:13px;color:var(--muted)}
 .btn-sec{background:var(--card2);color:var(--text);border:1px solid var(--border)}
 .btn-green{background:var(--green);color:#052e16}
 .btn-red{background:var(--red);color:#fff}
+.btn-yellow{background:#facc15;color:#111827}
 input,select,textarea{background:#0f172a;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:13px;width:100%}
 label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .badge{display:inline-block;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:700}
-.b-A{background:#0284c733;color:#38bdf8;border:1px solid #38bdf855}
-.b-B{background:#d9770633;color:#fbbf24;border:1px solid #fbbf2455}
-.b-C{background:#7e22ce33;color:#c084fc;border:1px solid #c084fc55}
-.b-OFF{background:#47556944;color:#cbd5e1;border:1px solid #64748b55}
-.b-LV{background:#dc262633;color:#f87171;border:1px solid #f8717155}
-.b-OL{background:#16a34a33;color:#4ade80;border:1px solid #4ade8055}
-.b-PH{background:#eab30833;color:#fde047;border:1px solid #fde04755}
+.b-A{background:#0369a1;color:#e0f2fe}
+.b-B{background:#b45309;color:#fef3c7}
+.b-C{background:#6d28d9;color:#ede9fe}
+.b-OFF{background:#334155;color:#e2e8f0}
+.b-LV{background:#dc2626;color:#fff}
+.b-OL{background:#16a34a;color:#fff}
+.b-PH{background:#facc15;color:#111827}
 .b-NOOT{background:#ef4444;color:#fff;font-size:9px;padding:1px 4px}
-.alert{background:#7f1d1d66;border:1px solid var(--red);color:#fecaca;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:10px}
+.alert{background:#7f1d1d99;border:1px solid var(--red);color:#fecaca;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:10px}
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#0f172aee;backdrop-filter:blur(8px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr)}
 .nav button{background:none;border:none;color:var(--muted);padding:10px 4px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 .nav button.active{color:var(--accent)}
 .nav span.ico{font-size:18px}
 
-/* Register Table & Colour Coding */
+/* Register Table & Bright Colour Coding */
 .table-wrap{overflow:auto;max-height:74vh;border:1px solid var(--border);border-radius:10px;background:#0f172a}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:820px}
-th,td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 5px;text-align:center;vertical-align:middle}
-thead th{position:sticky;top:0;z-index:5;color:#f8fafc}
-th.th-date{left:0;z-index:10;background:#0c4a6e;color:#e0f2fe;border-right:2px solid #38bdf866}
-th.th-name{background:#172554;color:#ffffff}
-th.th-vacant{background:#713f12;color:#fef08a;border-bottom:2px solid #eab308}
-th.th-area{background:#1e1b4b;color:#c7d2fe}
+th,td{border-right:1px solid #334155;border-bottom:1px solid #334155;padding:6px 5px;text-align:center;vertical-align:middle}
+thead th{position:sticky;top:0;z-index:5}
+th.th-date{left:0;z-index:10;background:#0284c7;color:#ffffff;border-right:2px solid #7dd3fc}
+th.th-name{background:#1d4ed8;color:#ffffff}
+th.th-vacant{background:#facc15;color:#111827;border-bottom:2px solid #ca8a04}
+th.th-area{background:#4338ca;color:#ffffff}
 
-td.col-date{position:sticky;left:0;z-index:4;background:#16243b;color:#e2e8f0;white-space:nowrap;border-right:2px solid #38bdf866;cursor:pointer}
-td.col-sun{background:#2c1625;color:#fda4af}
-tr.ph-row td.col-date{background:#4a3408;color:#fde047}
-tr.today-row td.col-date{background:#0c4a6e;color:#ffffff;box-shadow:inset 3px 0 0 #38bdf8}
-
+td.col-date{position:sticky;left:0;z-index:4;background:#1e3a5f;color:#e0f2fe;white-space:nowrap;border-right:2px solid #7dd3fc;cursor:pointer}
+td.col-sun{background:#831843;color:#fbcfe8}
 td.cell-click{cursor:pointer}
-td.cell-click:hover{filter:brightness(1.18)}
+td.cell-click:hover{filter:brightness(1.12)}
 
 /* Shift & Leave Cell Colours */
-td.c-A{background:#0c4a6e55;color:#7dd3fc}
-td.c-B{background:#78350f55;color:#fcd34d}
-td.c-C{background:#4c1d9555;color:#d8b4fe}
-td.c-OFF{background:#1e293b99;color:#94a3b8}
-td.c-OFFDUTY{background:#064e3b88;color:#6ee7b7}
-td.c-LV{background:#7f1d1da8;color:#fecaca;font-weight:700}
-td.c-OL{background:#14532da8;color:#bbf7d0;font-weight:700}
+td.c-A{background:#075985;color:#e0f2fe}
+td.c-B{background:#92400e;color:#fef3c7}
+td.c-C{background:#5b21b6;color:#ede9fe}
+td.c-OFF{background:#334155;color:#cbd5e1}
+td.c-OFFDUTY{background:#0f766e;color:#ccfbf1}
+td.c-LV{background:#dc2626!important;color:#ffffff!important;font-weight:800}
+td.c-OL{background:#16a34a!important;color:#ffffff!important;font-weight:800}
+td.c-AREA{background:#1e1b4b;color:#e0e7ff}
 
-/* Vacant Column (Poora Yellow) */
-td.col-vacant{background:#854d0e4d;color:#fef08a;border-right:1px solid #eab30855}
-td.col-vacant.c-LV{background:#991b1ba8;color:#fecaca}
-td.col-vacant.c-OL{background:#166534a8;color:#bbf7d0}
+/* VACANT Poori Khadi Line Yellow */
+td.col-vacant{background:#fde047;color:#111827;font-weight:700;border-right:1px solid #ca8a04}
+td.col-vacant .ot-txt{color:#14532d}
 
-/* PH & Today Row Highlights */
-tr.ph-row td:not(.col-date){box-shadow:inset 0 0 0 99px #eab30826}
+/* PH Poori Aadi Line Yellow (Same as VACANT) */
+tr.ph-row td{background:#fde047!important;color:#111827!important;font-weight:700;border-bottom:1px solid #ca8a04}
+tr.ph-row td.c-LV{background:#dc2626!important;color:#ffffff!important}
+tr.ph-row td.c-OL{background:#16a34a!important;color:#ffffff!important}
+tr.ph-row td .ot-txt,tr.ph-row td .ar-in,tr.ph-row td .ar-out{color:#14532d!important}
+tr.ph-row td .ph-pill{background:#854d0e;color:#fef08a;padding:1px 5px;border-radius:4px;font-size:10px}
+
+/* Today Highlight */
 tr.today-row td{border-top:2px solid #38bdf8;border-bottom:2px solid #38bdf8}
 
-.sub-num{font-size:10px;color:#38bdf8;font-weight:800;margin-bottom:2px}
-th.th-vacant .sub-num{color:#fde047}
-.ot-txt{font-size:10px;color:#4ade80;font-weight:700}
-.ar-in{font-size:11px;color:#4ade80;font-weight:600}
-.ar-out{font-size:11px;color:#fbbf24;font-weight:600}
-.note-dot{font-size:10px;color:var(--amber)}
+.sub-num{font-size:10px;background:#0f172a99;color:#7dd3fc;padding:1px 5px;border-radius:4px;display:inline-block;margin-bottom:2px;font-weight:800}
+th.th-vacant .sub-num{background:#854d0e;color:#fef08a}
+.ot-txt{font-size:10px;color:#86efac;font-weight:700}
+.ar-in{font-size:11px;color:#4ade80;font-weight:700}
+.ar-out{font-size:11px;color:#fcd34d;font-weight:700}
+.note-dot{font-size:10px}
 .modal-bg{position:fixed;inset:0;z-index:50;background:#000a;display:none;align-items:flex-end;justify-content:center}
 .modal-bg.open{display:flex}
 .modal{background:var(--card);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:14px;border-top:1px solid var(--border)}
@@ -97,10 +101,7 @@ th.th-vacant .sub-num{color:#fde047}
   header,.nav,.no-print{display:none!important}
   body{background:#fff;color:#000;padding:0}
   .card,.table-wrap{border:none;background:#fff;max-height:none;overflow:visible}
-  th,td{border:1px solid #000!important;color:#000!important;background:#fff!important;position:static!important}
-  th.th-vacant,td.col-vacant{background:#fef9c3!important}
-  td.c-LV{background:#fee2e2!important}
-  td.c-OL{background:#dcfce7!important}
+  th,td{border:1px solid #000!important;position:static!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -461,6 +462,7 @@ function renderToday(){
         </div>
         <div class="row">
           ${day.isPH?'<span class="badge b-PH">PUBLIC HOLIDAY</span>':''}
+          ${isMaster()?`<button class="btn btn-yellow btn-sm" onclick="togglePH('${selDate}', true)">${day.isPH?'Remove PH':'Mark PH'}</button>`:''}
           <button class="btn btn-green btn-sm" onclick="shareWhatsApp('${selDate}')">📲 WhatsApp</button>
         </div>
       </div>
@@ -529,464 +531,4 @@ function renderRegister(){
     const s = state.slots[id];
     const st = calcStats(id, yr);
     return `<th class="${s.isVacant?'th-vacant':'th-name'}">
-      <div class="sub-num">${st.points} / ${st.leaves}</div>
-      <div>${esc(s.name)}</div>
-    </th>`;
-  }).join('');
-
-  let rows = '';
-  for(let d=1; d<=daysInMonth; d++){
-    const ds = `${regMonth}-${String(d).padStart(2,'0')}`;
-    const day = getDay(ds);
-    const sunClass = isSunday(ds) ? ' col-sun' : '';
-
-    const cells = SLOT_IDS.map(id=>{
-      const { main, ots, e } = formatCellText(id, ds);
-      const otInfo = ots.map(o=>o.type).join(',');
-      const colorCls = getCellColorClass(id, ds);
-      return `<td class="cell-click ${colorCls}" onclick="openEditCell('${id}','${ds}')">
-        <div><b>${esc(main)}</b></div>
-        ${otInfo?`<div class="ot-txt">${esc(otInfo)}</div>`:''}
-        ${e.noOt?`<div><span class="badge b-NOOT">NO OT</span></div>`:''}
-        ${e.note?`<div class="note-dot" title="${esc(e.note)}">📝</div>`:''}
-      </td>`;
-    }).join('');
-
-    const areaCells = AREAS.map(a=>{
-      const v = day.areas?.[a] || {};
-      return `<td class="cell-click" onclick="openEditAreas('${ds}')">
-        ${v.in?`<div class="ar-in">←${esc(v.in)}</div>`:''}
-        ${v.out?`<div class="ar-out">→${esc(v.out)}</div>`:''}
-      </td>`;
-    }).join('');
-
-    rows += `<tr class="${day.isPH?'ph-row':''} ${ds===today?'today-row':''}">
-      <td class="col-date${sunClass}" onclick="togglePH('${ds}')">
-        <b>${fmtDate(ds)}</b> ${day.isPH?'<span class="badge b-PH">PH</span>':''}
-      </td>
-      ${cells}
-      ${areaCells}
-    </tr>`;
-  }
-
-  return `
-    <div class="card no-print">
-      <div class="row between">
-        <div class="row">
-          <input type="month" value="${regMonth}" onchange="regMonth=this.value;render()" style="width:auto">
-        </div>
-        <button class="btn btn-sec btn-sm" onclick="window.print()">🖨️ PDF / Print</button>
-      </div>
-      <div class="muted" style="margin-top:6px">
-        <span class="badge b-A">A</span> <span class="badge b-B">B</span> <span class="badge b-C">C</span>
-        <span class="badge b-LV">LV (Red)</span> <span class="badge b-OL">OL (Green)</span> <span class="badge b-PH">VACANT / PH (Yellow)</span>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th class="th-date">Date / Day</th>
-            ${headers}
-            ${AREAS.map(a=>`<th class="th-area">${a}</th>`).join('')}
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-  `;
-}
-
-function togglePH(ds){
-  if(!isMaster()) return;
-  const day = getDay(ds);
-  const next = !day.isPH;
-  if(!state.days[ds]) state.days[ds] = { isPH:false, entries:{}, areas:{} };
-  state.days[ds].isPH = next;
-  queueWrite(`days/${ds}/isPH`, next);
-  addAudit(`${ds} PH = ${next}`);
-  render();
-}
-
-function openEditCell(slotId, ds){
-  const s = state.slots[slotId];
-  const base = getBaseShift(slotId, ds);
-  const e = JSON.parse(JSON.stringify(getDay(ds).entries?.[slotId] || {}));
-  const ots = Array.isArray(e.ots) ? e.ots : [];
-  const editable = canEdit();
-  const memberOpts = ['VOT','EOT',...SLOT_IDS.map(id=>state.slots[id].name).filter(n=>n!=='VACANT')];
-
-  const otBlock = (idx, label) => {
-    const cur = ots[idx] || { shift:'', type:'VOT' };
-    return `
-      <div class="grid2" style="margin-top:6px">
-        <div>
-          <label>${label} Shift</label>
-          <select id="otShift${idx}" ${editable?'':'disabled'}>
-            <option value="">None</option>
-            ${['A','B','C'].map(sh=>`<option value="${sh}" ${cur.shift===sh?'selected':''}>+${sh}</option>`).join('')}
-          </select>
-        </div>
-        <div>
-          <label>${label} Type</label>
-          <select id="otType${idx}" ${editable?'':'disabled'}>
-            ${memberOpts.map(t=>`<option value="${esc(t)}" ${cur.type===t?'selected':''}>${esc(t)}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-    `;
-  };
-
-  openModal(`
-    <h2>${esc(s.name)} — ${fmtDate(ds)}</h2>
-    <div class="muted" style="margin-bottom:8px">Auto Base Shift: <b>${base}</b> ${getDay(ds).isPH?'| <span class="badge b-PH">PH</span>':''}</div>
-    <div class="grid2">
-      <div>
-        <label>Shift Change (→)</label>
-        <select id="edShiftTo" ${editable?'':'disabled'}>
-          <option value="">Base (${base})</option>
-          ${['A','B','C','OFF'].map(sh=>`<option value="${sh}" ${e.shiftTo===sh?'selected':''}>→ ${sh}</option>`).join('')}
-        </select>
-      </div>
-      <div>
-        <label>Leave</label>
-        <select id="edLeave" ${editable?'':'disabled'}>
-          <option value="">None</option>
-          <option value="LV" ${e.leave==='LV'||e.leave==='L'?'selected':''}>LV / L (-8 pts, +1 leave)</option>
-          <option value="OL" ${e.leave==='OL'?'selected':''}>OL (0 pts, 0 leave)</option>
-        </select>
-      </div>
-    </div>
-    ${otBlock(0,'OT Duty 1 (+8)')}
-    ${otBlock(1,'OT Duty 2 (+8)')}
-    <div style="margin-top:8px">
-      <label class="row"><input type="checkbox" id="edNoOt" ${e.noOt?'checked':''} ${editable?'':'disabled'} style="width:auto"> NO OT (Aaj OT nahi karega)</label>
-    </div>
-    <div style="margin-top:8px">
-      <label>Note</label>
-      <input id="edNote" value="${esc(e.note||'')}" ${editable?'':'disabled'} placeholder="Optional note...">
-    </div>
-    <div class="row" style="margin-top:12px">
-      ${editable?`<button class="btn" onclick="saveCell('${slotId}','${ds}')">Save</button>`:''}
-      ${editable?`<button class="btn btn-red" onclick="clearCell('${slotId}','${ds}')">Clear</button>`:''}
-      <button class="btn btn-sec" onclick="closeModal()">Close</button>
-    </div>
-  `);
-}
-
-function saveCell(slotId, ds){
-  const shiftTo = document.getElementById('edShiftTo').value;
-  const leave = document.getElementById('edLeave').value;
-  const noOt = document.getElementById('edNoOt').checked;
-  const note = document.getElementById('edNote').value.trim();
-  const ots = [];
-  [0,1].forEach(i=>{
-    const sh = document.getElementById('otShift'+i).value;
-    const tp = document.getElementById('otType'+i).value;
-    if(sh) ots.push({ shift:sh, type:tp });
-  });
-  const entry = { shiftTo, leave, noOt, note, ots };
-  if(!state.days[ds]) state.days[ds] = { isPH:false, entries:{}, areas:{} };
-  if(!state.days[ds].entries) state.days[ds].entries = {};
-  state.days[ds].entries[slotId] = entry;
-  queueWrite(`days/${ds}/entries/${slotId}`, entry);
-  addAudit(`Edited ${state.slots[slotId].name} on ${ds}`);
-  closeModal();
-  render();
-}
-function clearCell(slotId, ds){
-  if(state.days[ds]?.entries) delete state.days[ds].entries[slotId];
-  queueWrite(`days/${ds}/entries/${slotId}`, null);
-  addAudit(`Cleared ${state.slots[slotId].name} on ${ds}`);
-  closeModal();
-  render();
-}
-
-function openEditAreas(ds){
-  const editable = canEdit();
-  const areas = getDay(ds).areas || {};
-  openModal(`
-    <h2>🏭 Area Movement — ${fmtDate(ds)}</h2>
-    ${AREAS.map(a=>`
-      <div class="card" style="padding:8px">
-        <b>${a}</b>
-        <div class="grid2" style="margin-top:4px">
-          <div><label>← Incoming</label><input id="in_${a}" value="${esc(areas[a]?.in||'')}" ${editable?'':'disabled'} placeholder="e.g. Raju (A)"></div>
-          <div><label>→ Outgoing</label><input id="out_${a}" value="${esc(areas[a]?.out||'')}" ${editable?'':'disabled'} placeholder="e.g. Vijay (B)"></div>
-        </div>
-      </div>
-    `).join('')}
-    <div class="row">
-      ${editable?`<button class="btn" onclick="saveAreas('${ds}')">Save Areas</button>`:''}
-      <button class="btn btn-sec" onclick="closeModal()">Close</button>
-    </div>
-  `);
-}
-function saveAreas(ds){
-  const obj = {};
-  AREAS.forEach(a=>{
-    const i = document.getElementById('in_'+a).value.trim();
-    const o = document.getElementById('out_'+a).value.trim();
-    if(i || o) obj[a] = { in:i, out:o };
-  });
-  if(!state.days[ds]) state.days[ds] = { isPH:false, entries:{}, areas:{} };
-  state.days[ds].areas = obj;
-  queueWrite(`days/${ds}/areas`, obj);
-  addAudit(`Updated Areas on ${ds}`);
-  closeModal();
-  render();
-}
-
-function renderMera(){
-  if(!savedUser){
-    return `<div class="card"><h2>🙋 Mera Rota</h2><p class="muted">Apna personal rota, passbook aur leave request bhejne ke liye upar <b>Login</b> button se apna naam chunein.</p><button class="btn" onclick="openLogin()">Login Karein</button></div>`;
-  }
-  const id = savedUser.slotId;
-  const s = state.slots[id];
-  const yr = Number(todayStr().slice(0,4));
-  const st = calcStats(id, yr);
-
-  let next10 = '';
-  const start = todayStr();
-  for(let i=0; i<10; i++){
-    const d = addDays(start, i);
-    const { main, ots, e } = formatCellText(id, d);
-    next10 += `<div class="row between" style="padding:6px 0;border-top:1px solid var(--border)">
-      <span><b>${fmtDate(d)}</b> ${getDay(d).isPH?'<span class="badge b-PH">PH</span>':''}</span>
-      <span><b>${esc(main)}</b> ${ots.map(o=>`<span class="ot-txt">${esc(o.type)}</span>`).join(' ')} ${e.noOt?'<span class="badge b-NOOT">NO OT</span>':''}</span>
-    </div>`;
-  }
-
-  const myReqs = Object.values(state.requests || {}).filter(r=>r.slotId===id).reverse().slice(0,10);
-
-  return `
-    <div class="card">
-      <h2>🙋 ${esc(s.name)} — Passbook (${yr})</h2>
-      <div class="grid2">
-        <div class="card" style="margin:0;background:#0f172a"><h3>OT Points</h3><div style="font-size:22px;font-weight:800;color:var(--accent)">${st.points}</div></div>
-        <div class="card" style="margin:0;background:#0f172a"><h3>Leaves (${yr})</h3><div style="font-size:22px;font-weight:800;color:var(--amber)">${st.leaves}</div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>📩 Request Bhejein (LV / OL / NO OT)</h2>
-      <div class="grid2">
-        <div><label>Date</label><input type="date" id="reqDate" value="${todayStr()}"></div>
-        <div><label>Type</label>
-          <select id="reqType">
-            <option value="LV">LV (Normal Leave)</option>
-            <option value="OL">OL (Special Leave)</option>
-            <option value="NO OT">NO OT</option>
-          </select>
-        </div>
-      </div>
-      <div style="margin-top:8px"><label>Reason</label><input id="reqNote" placeholder="Reason likhein..."></div>
-      <button class="btn" style="margin-top:10px" onclick="sendReq()">Send Request</button>
-    </div>
-
-    <div class="card">
-      <h2>📅 Aane Wale 10 Din</h2>
-      ${next10}
-    </div>
-
-    <div class="card">
-      <h2>📋 Meri Requests</h2>
-      ${myReqs.length ? myReqs.map(r=>`
-        <div class="row between" style="padding:6px 0;border-top:1px solid var(--border)">
-          <span><b>${esc(r.date)}</b> — ${esc(r.type)} (${esc(r.note||'-')})</span>
-          <span class="badge ${r.status==='Approved'?'b-OL':r.status==='Rejected'?'b-LV':'b-B'}">${esc(r.status)}</span>
-        </div>
-      `).join('') : '<div class="muted">Koi request nahi</div>'}
-    </div>
-  `;
-}
-
-function sendReq(){
-  if(!savedUser) return;
-  const date = document.getElementById('reqDate').value;
-  const type = document.getElementById('reqType').value;
-  const note = document.getElementById('reqNote').value.trim();
-  const id = 'r' + Date.now();
-  const req = { id, slotId: savedUser.slotId, name: state.slots[savedUser.slotId].name, date, type, note, status:'Pending' };
-  state.requests[id] = req;
-  queueWrite(`requests/${id}`, req);
-  addAudit(`${req.name} requested ${type} for ${date}`);
-  alert('Request bhej di gayi!');
-  render();
-}
-
-function renderMaster(){
-  const pendingReqs = Object.values(state.requests || {}).filter(r=>r.status==='Pending');
-  const audits = Object.values(state.audit || {}).reverse().slice(0,20);
-  const editors = state.meta?.editorIds || [];
-
-  return `
-    <div class="card">
-      <h2>🔐 Account & Role</h2>
-      <div class="row between">
-        <div>
-          Logged in: <b>${savedUser?esc(state.slots[savedUser.slotId]?.name):'Viewer (Guest)'}</b>
-          <div class="muted">${isMaster()?'Master Operator (Full Access)':canEdit()?'Rota Editor (Edit + Approve)':'View + Request Only'}</div>
-        </div>
-        <button class="btn btn-sm" onclick="openLogin()">Switch / Login</button>
-      </div>
-    </div>
-
-    ${canEdit()?`
-      <div class="card">
-        <h2>🔔 Pending Requests (${pendingReqs.length})</h2>
-        ${pendingReqs.length ? pendingReqs.map(r=>`
-          <div class="row between" style="padding:8px 0;border-top:1px solid var(--border)">
-            <div><b>${esc(r.name)}</b> — ${esc(r.type)} on <b>${esc(r.date)}</b><div class="muted">${esc(r.note||'')}</div></div>
-            <div class="row">
-              <button class="btn btn-green btn-sm" onclick="decideReq('${r.id}','Approved')">Approve</button>
-              <button class="btn btn-red btn-sm" onclick="decideReq('${r.id}','Rejected')">Reject</button>
-            </div>
-          </div>
-        `).join('') : '<div class="muted">Koi pending request nahi</div>'}
-      </div>
-    `:''}
-
-    ${isMaster()?`
-      <div class="card">
-        <h2>✍️ 2 Rota Editors Chunein</h2>
-        <div class="grid2">
-          ${[0,1].map(i=>`
-            <div>
-              <label>Editor ${i+1}</label>
-              <select id="edPick${i}" onchange="saveEditors()">
-                ${SLOT_IDS.filter(id=>id!==state.meta.masterId).map(id=>`<option value="${id}" ${editors[i]===id?'selected':''}>${esc(state.slots[id].name)}</option>`).join('')}
-              </select>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>👥 7 Slots Settings (Name, PIN, Balance, VACANT)</h2>
-        ${SLOT_IDS.map(id=>{
-          const s = state.slots[id];
-          return `<div class="row between" style="padding:6px 0;border-top:1px solid var(--border)">
-            <div><b>${esc(s.name)}</b> ${s.isVacant?'<span class="badge b-PH">VACANT</span>':''} <span class="muted">(Pts:${s.openingPoints}, L:${s.openingLeaves})</span></div>
-            <button class="btn btn-sec btn-sm" onclick="openSlotEdit('${id}')">Edit Slot</button>
-          </div>`;
-        }).join('')}
-      </div>
-    `:''}
-
-    <div class="card">
-      <h2>☁️ Firebase Live Sync Setup</h2>
-      <div class="muted">${fbConfig?'Firebase Configured hai (ROTA 300).':'Abhi Firebase Config nahi dala hai.'}</div>
-      <div class="row" style="margin-top:8px">
-        <button class="btn btn-sec btn-sm" onclick="openFbModal()">Firebase Config Update</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>📜 Audit Log (Last 20)</h2>
-      ${audits.length ? audits.map(a=>`<div class="muted" style="padding:4px 0;border-top:1px solid var(--border)"><b>${esc(a.by)}:</b> ${esc(a.action)} <span style="font-size:10px">(${esc(a.ts)})</span></div>`).join('') : '<div class="muted">Abhi koi log nahi</div>'}
-    </div>
-  `;
-}
-
-function decideReq(reqId, status){
-  const r = state.requests[reqId];
-  if(!r) return;
-  r.status = status;
-  queueWrite(`requests/${reqId}/status`, status);
-  if(status === 'Approved'){
-    if(!state.days[r.date]) state.days[r.date] = { isPH:false, entries:{}, areas:{} };
-    if(!state.days[r.date].entries) state.days[r.date].entries = {};
-    const cur = state.days[r.date].entries[r.slotId] || {};
-    if(r.type === 'NO OT') cur.noOt = true;
-    else cur.leave = r.type;
-    state.days[r.date].entries[r.slotId] = cur;
-    queueWrite(`days/${r.date}/entries/${r.slotId}`, cur);
-  }
-  addAudit(`${status} ${r.name} ${r.type} (${r.date})`);
-  render();
-}
-
-function saveEditors(){
-  const e1 = document.getElementById('edPick0').value;
-  const e2 = document.getElementById('edPick1').value;
-  state.meta.editorIds = [e1, e2];
-  queueWrite('meta/editorIds', state.meta.editorIds);
-  addAudit(`Updated Editors: ${state.slots[e1].name}, ${state.slots[e2].name}`);
-  render();
-}
-
-function openSlotEdit(id){
-  const s = state.slots[id];
-  openModal(`
-    <h2>Edit Slot ${id.toUpperCase()}</h2>
-    <label>Name</label><input id="slName" value="${esc(s.name)}">
-    <div class="grid2" style="margin-top:8px">
-      <div><label>PIN</label><input id="slPin" value="${esc(s.pin)}"></div>
-      <div><label>Cycle Offset (0-20)</label><input id="slOff" type="number" value="${s.cycleOffset}"></div>
-    </div>
-    <div class="grid2" style="margin-top:8px">
-      <div><label>Opening Points</label><input id="slPts" type="number" value="${s.openingPoints}"></div>
-      <div><label>Opening Leaves</label><input id="slLvs" type="number" value="${s.openingLeaves}"></div>
-    </div>
-    <label class="row" style="margin-top:8px"><input type="checkbox" id="slVac" ${s.isVacant?'checked':''} style="width:auto"> VACANT Slot</label>
-    <div class="row" style="margin-top:12px">
-      <button class="btn" onclick="saveSlot('${id}')">Save</button>
-      <button class="btn btn-sec" onclick="closeModal()">Cancel</button>
-    </div>
-  `);
-}
-function saveSlot(id){
-  const s = state.slots[id];
-  s.name = document.getElementById('slName').value.trim() || 'VACANT';
-  s.pin = document.getElementById('slPin').value.trim() || '1234';
-  s.cycleOffset = Number(document.getElementById('slOff').value)||0;
-  s.openingPoints = Number(document.getElementById('slPts').value)||0;
-  s.openingLeaves = Number(document.getElementById('slLvs').value)||0;
-  s.isVacant = document.getElementById('slVac').checked;
-  queueWrite(`slots/${id}`, s);
-  addAudit(`Updated slot ${s.name}`);
-  closeModal();
-  render();
-}
-
-function openFbModal(){
-  openModal(`
-    <h2>☁️ Firebase Config JSON</h2>
-    <p class="muted">Valid JSON format mein config paste karein:</p>
-    <textarea id="fbTxt" rows="7">${fbConfig?esc(JSON.stringify(fbConfig,null,2)):''}</textarea>
-    <div class="row" style="margin-top:10px">
-      <button class="btn" onclick="saveFbConfig()">Save & Reload</button>
-      <button class="btn btn-sec" onclick="closeModal()">Cancel</button>
-    </div>
-  `);
-}
-function saveFbConfig(){
-  try{
-    const obj = JSON.parse(document.getElementById('fbTxt').value.trim());
-    localStorage.setItem('rota_fb_config', JSON.stringify(obj));
-    location.reload();
-  }catch(e){
-    alert('Invalid JSON format!');
-  }
-}
-
-function render(){
-  const app = document.getElementById('app');
-  if(tab==='today') app.innerHTML = renderToday();
-  else if(tab==='register') app.innerHTML = renderRegister();
-  else if(tab==='mera') app.innerHTML = renderMera();
-  else app.innerHTML = renderMaster();
-}
-
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').catch(()=>{});
-}
-window.addEventListener('online', ()=>flushOps());
-loadLocal();
-updateSyncUI();
-initFirebase();
-render();
-</script>
-</body>
-</html>
+      
