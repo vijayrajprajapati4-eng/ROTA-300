@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shift-rota-v2';
+const CACHE_NAME = 'shift-rota-v4';
 const ASSETS = [
   './',
   './index.html',
