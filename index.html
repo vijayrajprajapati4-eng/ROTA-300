@@ -33,12 +33,12 @@ input,select,textarea{background:#0f172a;color:var(--text);border:1px solid var(
 label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .badge{display:inline-block;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:700}
-.b-A{background:#0369a1;color:#e0f2fe}
-.b-B{background:#b45309;color:#fef3c7}
-.b-C{background:#6d28d9;color:#ede9fe}
-.b-OFF{background:#334155;color:#e2e8f0}
-.b-LV{background:#dc2626;color:#fff}
-.b-OL{background:#16a34a;color:#fff}
+.b-A{background:#0284c7;color:#ffffff}
+.b-B{background:#d97706;color:#ffffff}
+.b-C{background:#7c3aed;color:#ffffff}
+.b-OFF{background:#475569;color:#ffffff}
+.b-LV{background:#dc2626;color:#ffffff}
+.b-OL{background:#16a34a;color:#ffffff}
 .b-PH{background:#facc15;color:#111827}
 .b-NOOT{background:#ef4444;color:#fff;font-size:9px;padding:1px 4px}
 .alert{background:#7f1d1d99;border:1px solid var(--red);color:#fecaca;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:10px}
@@ -47,46 +47,44 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .nav button.active{color:var(--accent)}
 .nav span.ico{font-size:18px}
 
-/* Register Table & Bright Colour Coding */
+/* Register Table & Bright Colours */
 .table-wrap{overflow:auto;max-height:74vh;border:1px solid var(--border);border-radius:10px;background:#0f172a}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:820px}
 th,td{border-right:1px solid #334155;border-bottom:1px solid #334155;padding:6px 5px;text-align:center;vertical-align:middle}
 thead th{position:sticky;top:0;z-index:5}
-th.th-date{left:0;z-index:10;background:#0284c7;color:#ffffff;border-right:2px solid #7dd3fc}
+th.th-date{left:0;z-index:10;background:#0e7490;color:#ffffff;border-right:2px solid #7dd3fc}
 th.th-name{background:#1d4ed8;color:#ffffff}
 th.th-vacant{background:#facc15;color:#111827;border-bottom:2px solid #ca8a04}
 th.th-area{background:#4338ca;color:#ffffff}
 
-td.col-date{position:sticky;left:0;z-index:4;background:#1e3a5f;color:#e0f2fe;white-space:nowrap;border-right:2px solid #7dd3fc;cursor:pointer}
-td.col-sun{background:#831843;color:#fbcfe8}
+td.col-date{position:sticky;left:0;z-index:4;background:#164e63;color:#ecfeff;white-space:nowrap;border-right:2px solid #7dd3fc;cursor:pointer}
+td.col-sun{background:#9d174d;color:#fce7f3}
 td.cell-click{cursor:pointer}
 td.cell-click:hover{filter:brightness(1.12)}
 
 /* Shift & Leave Cell Colours */
-td.c-A{background:#075985;color:#e0f2fe}
-td.c-B{background:#92400e;color:#fef3c7}
-td.c-C{background:#5b21b6;color:#ede9fe}
+td.c-A{background:#0369a1;color:#e0f2fe}
+td.c-B{background:#b45309;color:#fef3c7}
+td.c-C{background:#6d28d9;color:#ede9fe}
 td.c-OFF{background:#334155;color:#cbd5e1}
 td.c-OFFDUTY{background:#0f766e;color:#ccfbf1}
 td.c-LV{background:#dc2626!important;color:#ffffff!important;font-weight:800}
 td.c-OL{background:#16a34a!important;color:#ffffff!important;font-weight:800}
-td.c-AREA{background:#1e1b4b;color:#e0e7ff}
+td.c-AREA{background:#312e81;color:#e0e7ff}
 
 /* VACANT Poori Khadi Line Yellow */
-td.col-vacant{background:#fde047;color:#111827;font-weight:700;border-right:1px solid #ca8a04}
-td.col-vacant .ot-txt{color:#14532d}
+td.col-vacant{background:#fde047!important;color:#111827!important;font-weight:800;border-right:1px solid #ca8a04}
+td.col-vacant .ot-txt{color:#14532d!important}
 
 /* PH Poori Aadi Line Yellow (Same as VACANT) */
-tr.ph-row td{background:#fde047!important;color:#111827!important;font-weight:700;border-bottom:1px solid #ca8a04}
-tr.ph-row td.c-LV{background:#dc2626!important;color:#ffffff!important}
-tr.ph-row td.c-OL{background:#16a34a!important;color:#ffffff!important}
+tr.ph-row td{background:#fde047!important;color:#111827!important;font-weight:800;border-bottom:1px solid #ca8a04}
 tr.ph-row td .ot-txt,tr.ph-row td .ar-in,tr.ph-row td .ar-out{color:#14532d!important}
 tr.ph-row td .ph-pill{background:#854d0e;color:#fef08a;padding:1px 5px;border-radius:4px;font-size:10px}
 
 /* Today Highlight */
 tr.today-row td{border-top:2px solid #38bdf8;border-bottom:2px solid #38bdf8}
 
-.sub-num{font-size:10px;background:#0f172a99;color:#7dd3fc;padding:1px 5px;border-radius:4px;display:inline-block;margin-bottom:2px;font-weight:800}
+.sub-num{font-size:10px;background:#0f172ab3;color:#7dd3fc;padding:1px 5px;border-radius:4px;display:inline-block;margin-bottom:2px;font-weight:800}
 th.th-vacant .sub-num{background:#854d0e;color:#fef08a}
 .ot-txt{font-size:10px;color:#86efac;font-weight:700}
 .ar-in{font-size:11px;color:#4ade80;font-weight:700}
@@ -173,6 +171,7 @@ let selDate = todayStr();
 let regMonth = selDate.slice(0,7);
 let db = null;
 let isOnlineConnected = false;
+let fbStatusMsg = 'Connecting...';
 
 function esc(str){
   return String(str == null ? '' : str)
@@ -312,6 +311,7 @@ async function flushOps(){
       pendingOps.shift();
       saveLocal();
     }catch(err){
+      fbStatusMsg = 'Write Error: ' + err.message;
       break;
     }
   }
@@ -337,7 +337,13 @@ function updateSyncUI(){
   document.getElementById('userLabel').textContent = u ? `${u.name}${isMaster()?' ★':(canEdit()?' ✎':'')}` : 'Login';
 }
 function initFirebase(){
-  if(!fbConfig || typeof firebase === 'undefined'){
+  if(typeof firebase === 'undefined'){
+    fbStatusMsg = 'Firebase SDK load nahi hua (Internet check karein)';
+    updateSyncUI();
+    return;
+  }
+  if(!fbConfig){
+    fbStatusMsg = 'Firebase Config missing';
     updateSyncUI();
     return;
   }
@@ -346,8 +352,10 @@ function initFirebase(){
     db = firebase.database();
     db.ref('.info/connected').on('value', (snap)=>{
       isOnlineConnected = !!snap.val();
+      fbStatusMsg = isOnlineConnected ? 'Connected (ROTA 300)' : 'Offline / Disconnected from Firebase';
       updateSyncUI();
       if(isOnlineConnected) flushOps();
+      if(tab === 'master') render();
     });
     db.ref('/').on('value', (snap)=>{
       const val = snap.val();
@@ -363,10 +371,27 @@ function initFirebase(){
         db.ref('slots').set(state.slots);
         db.ref('meta').set(state.meta);
       }
+    }, (err)=>{
+      fbStatusMsg = 'DB Rule Error: ' + err.message;
+      if(tab === 'master') render();
     });
   }catch(e){
-    console.error(e);
+    fbStatusMsg = 'Init Error: ' + e.message;
   }
+}
+
+async function forceClearCache(){
+  try{
+    if('serviceWorker' in navigator){
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for(const r of regs) await r.unregister();
+    }
+    if('caches' in window){
+      const keys = await caches.keys();
+      for(const k of keys) await caches.delete(k);
+    }
+  }catch(e){}
+  location.reload(true);
 }
 
 function setTab(t){
@@ -882,10 +907,11 @@ function renderMaster(){
     `:''}
 
     <div class="card">
-      <h2>☁️ Firebase Live Sync Setup</h2>
-      <div class="muted">${fbConfig?'Firebase Configured hai (ROTA 300).':'Abhi Firebase Config nahi dala hai.'}</div>
+      <h2>☁️ Firebase Live Sync & App Refresh</h2>
+      <div class="muted">Status: <b>${esc(fbStatusMsg)}</b></div>
       <div class="row" style="margin-top:8px">
-        <button class="btn btn-sec btn-sm" onclick="openFbModal()">Firebase Config Update</button>
+        <button class="btn btn-sec btn-sm" onclick="openFbModal()">Firebase Config</button>
+        <button class="btn btn-amber btn-sm" onclick="forceClearCache()">🔄 Clear Cache & Reload</button>
       </div>
     </div>
 
