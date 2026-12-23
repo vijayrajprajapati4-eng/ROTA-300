@@ -36,7 +36,6 @@
     }
     button, input, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
-
     /* Top Bar */
     .topbar {
       position: sticky; top: 0; z-index: 50;
@@ -58,7 +57,6 @@
       background: var(--card2); border: 1px solid var(--border); color: var(--text);
       padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-
     /* Container & Cards */
     .wrap { max-width: 1100px; margin: 0 auto; padding: 10px; }
     .card {
@@ -66,7 +64,6 @@
       border-radius: 14px; padding: 12px; margin-bottom: 12px;
     }
     .card-title { font-weight: 800; font-size: 15px; margin: 0 0 8px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-
     /* Notice & Banners */
     .notice-box {
       background: linear-gradient(135deg, #1e1b4b, #312e81);
@@ -82,7 +79,6 @@
       padding: 9px 11px; margin-bottom: 8px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
-
     /* Buttons & Inputs */
     .btn {
       border: 1px solid var(--border); background: var(--card2); color: var(--text);
@@ -96,14 +92,12 @@
     .btn-yellow { background: #eab308; border-color: #fde047; color: #0f172a; }
     .btn-purple { background: #7c3aed; border-color: #a78bfa; color: #fff; }
     .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
-
     .ctrl-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
     .inp, select.inp, textarea.inp {
       background: #0f172a; border: 1px solid var(--border); color: var(--text);
       padding: 7px 10px; border-radius: 9px; font-size: 13px;
     }
     .inp-sm { padding: 5px 8px; font-size: 12px; }
-
     /* Filter & Legend Chips */
     .chip {
       border: 1px solid var(--border); background: #1e293b; color: #e2e8f0;
@@ -114,7 +108,6 @@
       display: inline-block; padding: 3px 8px; border-radius: 999px;
       font-size: 11px; font-weight: 800;
     }
-
     /* White Shift Badges (A, B, C, OFF) */
     .b-A, .b-B, .b-C, .b-OFF {
       background: #ffffff !important;
@@ -127,7 +120,6 @@
     .b-OT { background: #f97316; color: #ffffff; }
     .b-PH { background: #fde047; color: #0f172a; }
     .b-TODAY { background: #0284c7; color: #ffffff; border: 1px solid #7dd3fc; }
-
     /* Register Table */
     .reg-wrap {
       overflow-x: auto;
@@ -182,49 +174,35 @@
       margin-bottom: 3px;
     }
     .hdr-name { display: block; font-size: 13px; font-weight: 900; }
-
     /* Date & Sunday Colors */
     td.c-date { background: #164e63; color: #ffffff; cursor: pointer; }
     td.c-sun { background: #9d174d !important; color: #ffffff; }
-
     /* Distinct Full-Column Colors (Header + Cells) + White Shift Text */
     th.col-s1 { background: #60a5fa; color: #0f172a; cursor: pointer; }
     td.col-s1 { background: #1e3a8a; color: #ffffff; font-weight: 800; }
-
     th.col-s2 { background: #34d399; color: #0f172a; cursor: pointer; }
     td.col-s2 { background: #065f46; color: #ffffff; font-weight: 800; }
-
     th.col-s3 { background: #c084fc; color: #0f172a; cursor: pointer; }
     td.col-s3 { background: #4c1d95; color: #ffffff; font-weight: 800; }
-
     th.col-s4, td.col-s4 { background: #fde047 !important; color: #0f172a !important; font-weight: 800; }
-
     th.col-s5 { background: #fb923c; color: #0f172a; cursor: pointer; }
     td.col-s5 { background: #7c2d12; color: #ffffff; font-weight: 800; }
-
     th.col-s6 { background: #f472b6; color: #0f172a; cursor: pointer; }
     td.col-s6 { background: #831843; color: #ffffff; font-weight: 800; }
-
     th.col-s7 { background: #22d3ee; color: #0f172a; cursor: pointer; }
     td.col-s7 { background: #155e75; color: #ffffff; font-weight: 800; }
-
     /* Area Columns Distinct Colors */
     th.col-a0 { background: #818cf8; color: #0f172a; }
     td.col-a0 { background: #312e81; color: #ffffff; font-size: 11px; }
-
     th.col-a1 { background: #a78bfa; color: #0f172a; }
     td.col-a1 { background: #3b0764; color: #ffffff; font-size: 11px; }
-
     th.col-a2 { background: #2dd4bf; color: #0f172a; }
     td.col-a2 { background: #134e4a; color: #ffffff; font-size: 11px; }
-
     th.col-a3 { background: #cbd5e1; color: #0f172a; }
     td.col-a3 { background: #334155; color: #ffffff; font-size: 11px; }
-
     /* Shift Text Inside Colored Columns is Always Crisp White */
     td.c-shift { color: #ffffff; cursor: pointer; }
     td.c-OFF { color: #ffffff; opacity: 0.92; }
-
     /* Special Status Overrides */
     td.c-LV { background: #dc2626 !important; color: #ffffff !important; font-weight: 900; }
     td.c-OL { background: #16a34a !important; color: #ffffff !important; font-weight: 900; }
@@ -234,7 +212,6 @@
       color: #0f172a !important;
       font-weight: 900;
     }
-
     /* High-Contrast TODAY Row Highlight */
     tr.today-row td {
       background: #bae6fd !important;
@@ -268,12 +245,10 @@
       display: inline-block; background: #0f172a; color: #fca5a5;
       font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 6px; margin-left: 3px;
     }
-
     /* Summary & Standard Tables */
     table.std { width: 100%; border-collapse: collapse; font-size: 12px; }
     table.std th, table.std td { border: 1px solid var(--border); padding: 7px 6px; text-align: center; }
     table.std th { background: #1e293b; color: #e2e8f0; }
-
     /* Grids for Today View */
     .shift-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .shift-card { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
@@ -281,7 +256,6 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 6px 8px; border-radius: 8px; background: rgba(15, 23, 42, 0.65); margin-top: 6px;
     }
-
     /* Bottom Navigation */
     .bnav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
@@ -301,7 +275,6 @@
       background: #dc2626; color: #fff; font-size: 10px; font-weight: 900;
       padding: 1px 5px; border-radius: 999px;
     }
-
     /* Modals */
     .modal-bg {
       position: fixed; inset: 0; z-index: 100;
@@ -316,7 +289,6 @@
     .fg { margin-bottom: 10px; }
     .fg label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     .fg .inp, .fg select, .fg textarea { width: 100%; }
-
     /* Login Gate */
     .login-screen {
       min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px;
@@ -326,7 +298,6 @@
       width: 100%; max-width: 390px; background: #111827; border: 1px solid var(--border);
       border-radius: 18px; padding: 22px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
     }
-
     /* Toast */
     .toast {
       position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
@@ -334,7 +305,6 @@
       padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
       z-index: 120; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
     }
-
     @media print {
       .topbar, .bnav, .no-print, .ctrl-card { display: none !important; }
       body { background: #fff; color: #000; padding: 0; }
@@ -343,7 +313,6 @@
   </style>
 </head>
 <body>
-
   <!-- Login Screen -->
   <div id="login-screen" class="login-screen">
     <div class="login-card">
@@ -364,7 +333,6 @@
       <button id="login-btn" class="btn btn-blue" style="width:100%; justify-content:center; padding:11px; font-size:14px;">Sign In</button>
     </div>
   </div>
-
   <!-- Main App -->
   <div id="app-shell" class="hidden">
     <header class="topbar">
@@ -374,27 +342,20 @@
       </div>
       <button id="user-chip" class="user-chip" onclick="openAccountModal()">👤 User</button>
     </header>
-
     <main class="wrap">
       <div id="pinned-notice" class="notice-box hidden"></div>
       <div id="wa-banner" class="wa-banner hidden"></div>
-
       <!-- TAB 1: TODAY -->
       <section id="view-today" class="hidden"></section>
-
       <!-- TAB 2: REGISTER (Default Open Tab, Register Table FIRST at Top!) -->
       <section id="view-register"></section>
-
       <!-- TAB 3: FESTIVALS & PH -->
       <section id="view-festivals" class="hidden"></section>
-
       <!-- TAB 4: MY ROTA -->
       <section id="view-my" class="hidden"></section>
-
       <!-- TAB 5: MASTER / SETTINGS -->
       <section id="view-master" class="hidden"></section>
     </main>
-
     <nav class="bnav">
       <button id="nav-today" onclick="switchTab('today')"><span class="ico">📅</span><span>Today</span></button>
       <button id="nav-register" class="active" onclick="switchTab('register')"><span class="ico">📖</span><span>Register</span></button>
@@ -403,10 +364,8 @@
       <button id="nav-master" onclick="switchTab('master')"><span class="ico">⚙️</span><span>Master</span><span id="req-badge" class="nbadge hidden">0</span></button>
     </nav>
   </div>
-
   <div id="modal-root"></div>
   <div id="toast" class="toast hidden"></div>
-
   <script>
     // =========================================================================
     // CONFIG & CONSTANTS
@@ -420,7 +379,6 @@
       messagingSenderId: "544044669103",
       appId: "1:544044669103:web:e04c651469300eef4a5c5a"
     };
-
     const CYCLE_REF_DATE = '2026-12-01';
     const OPENING_YEAR = 2026;
     const CYCLE_21 = [
@@ -443,7 +401,6 @@
       { id: 's6', name: 'Sonu', offset: 17, openingPts: 777, openingLeaves: 3, isVacant: false },
       { id: 's7', name: 'Vijay', offset: 2, openingPts: 246, openingLeaves: 47, isVacant: false, isMaster: true }
     ];
-
     const COL_RGB = {
       s1: { hdr: '#60a5fa', cell: '#1e3a8a', txt: '#ffffff' },
       s2: { hdr: '#34d399', cell: '#065f46', txt: '#ffffff' },
@@ -453,11 +410,9 @@
       s6: { hdr: '#f472b6', cell: '#831843', txt: '#ffffff' },
       s7: { hdr: '#22d3ee', cell: '#155e75', txt: '#ffffff' }
     };
-
     firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
     const auth = firebase.auth();
     const db = firebase.database();
-
     // =========================================================================
     // STATE
     // =========================================================================
@@ -479,11 +434,11 @@
       festivals: {},
       audit: {},
       lastUndo: null,
+      pendingMerge: null,
       pendingOps: JSON.parse(localStorage.getItem('rota_pending_ops') || '[]'),
       ackLocal: JSON.parse(localStorage.getItem('rota_ack_local') || '{}'),
       lastWaMsg: ''
     };
-
     // =========================================================================
     // DATE & UTILS
     // =========================================================================
@@ -532,7 +487,6 @@
       clearTimeout(toast._t);
       toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
-
     // =========================================================================
     // FIREBASE SYNC & OFFLINE QUEUE
     // =========================================================================
@@ -548,7 +502,6 @@
         txt.textContent = qLen ? `Offline (${qLen})` : 'Offline';
       }
     }
-
     async function dbWrite(path, val) {
       if (!state.connected) {
         state.pendingOps.push({ path, val });
@@ -564,7 +517,6 @@
         toast('Save error: ' + (err.message || 'Permission denied'));
       }
     }
-
     async function flushPendingOps() {
       if (!state.connected || !state.pendingOps.length) return;
       const ops = [...state.pendingOps];
@@ -580,7 +532,6 @@
       localStorage.setItem('rota_pending_ops', JSON.stringify(state.pendingOps));
       updateSyncUI();
     }
-
     async function writeAudit(action, detail) {
       const id = 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const slot = getSlot(state.mySlotId);
@@ -590,7 +541,6 @@
         action, detail
       });
     }
-
     function showWaBanner(msg) {
       state.lastWaMsg = msg;
       const el = document.getElementById('wa-banner');
@@ -602,17 +552,14 @@
         </div>`;
       el.classList.remove('hidden');
     }
-
     function shareWaText(txt) {
       window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
     }
-
     // =========================================================================
     // AUTHENTICATION
     // =========================================================================
     document.getElementById('login-btn').addEventListener('click', doLogin);
     document.getElementById('login-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
-
     async function doLogin() {
       let email = document.getElementById('login-email').value.trim().toLowerCase();
       const pass = document.getElementById('login-pass').value;
@@ -631,7 +578,6 @@
         errEl.classList.remove('hidden');
       }
     }
-
     let listenersAttached = false;
     auth.onAuthStateChanged((user) => {
       if (!user) {
@@ -652,14 +598,12 @@
       }
       refreshRoleAndRender();
     });
-
     function attachDbListeners() {
       db.ref('.info/connected').on('value', (snap) => {
         state.connected = !!snap.val();
         updateSyncUI();
         if (state.connected) flushPendingOps();
       });
-
       db.ref('slots').on('value', (snap) => {
         const val = snap.val();
         if (val) {
@@ -674,12 +618,10 @@
         }
         refreshRoleAndRender();
       });
-
       db.ref('meta').on('value', (snap) => {
         state.meta = { notice: '', editorIds: [], otPts: 8, lvPts: 8, ...(snap.val() || {}) };
         refreshRoleAndRender();
       });
-
       db.ref('days').on('value', (snap) => { state.days = snap.val() || {}; renderAll(); });
       db.ref('checkpoints').on('value', (snap) => { state.checkpoints = snap.val() || {}; renderAll(); });
       db.ref('requests').on('value', (snap) => { state.requests = snap.val() || {}; renderAll(); });
@@ -687,7 +629,6 @@
       db.ref('audit').limitToLast(60).on('value', (snap) => { state.audit = snap.val() || {}; renderAll(); });
       db.ref('lastUndo').on('value', (snap) => { state.lastUndo = snap.val() || null; renderAll(); });
     }
-
     function refreshRoleAndRender() {
       const ed = Array.isArray(state.meta.editorIds) ? state.meta.editorIds : [];
       state.isEditor = state.isMaster || ed.includes(state.mySlotId);
@@ -696,10 +637,8 @@
       document.getElementById('user-chip').textContent = '👤 ' + (slot ? slot.name : state.mySlotId) + roleTag;
       renderAll();
     }
-
     function canEditDuty() { return state.isMaster || state.isEditor; }
     function getSlot(id) { return state.slots.find((s) => s.id === id); }
-
     // =========================================================================
     // ROTA & STATS ENGINE
     // =========================================================================
@@ -726,7 +665,6 @@
       const idx = ((offset + d) % 21 + 21) % 21;
       return CYCLE_21[idx];
     }
-
     function getEffectiveDuty(slotId, dateStr) {
       const slot = getSlot(slotId);
       const dayObj = state.days[dateStr] || {};
@@ -752,7 +690,6 @@
       const lbl = base + (noOt ? ' (NO OT)' : '');
       return { base, kind: base === 'OFF' ? 'OFF' : 'SHIFT', label: lbl, shift: base === 'OFF' ? null : base, otShift: null, noOt, isPH, note: entry.note || '' };
     }
-
     function getDayShiftCounts(dateStr) {
       const res = { A: [], B: [], C: [], OFF: [], LV: [], OL: [] };
       state.slots.forEach((s) => {
@@ -766,7 +703,6 @@
       });
       return res;
     }
-
     function getSlotStats(slotId, year) {
       const slot = getSlot(slotId);
       if (!slot) return { pts: 0, leaves: 0, ots: 0, ols: 0, ledger: [] };
@@ -800,7 +736,6 @@
       }
       return { pts, leaves, ots, ols, ledger };
     }
-
     // =========================================================================
     // RENDER MASTER CONTROLLER
     // =========================================================================
@@ -812,7 +747,6 @@
       });
       renderAll();
     }
-
     function renderAll() {
       if (!state.user) return;
       renderNotice();
@@ -823,7 +757,6 @@
       if (state.activeTab === 'my') renderMyRota();
       if (state.activeTab === 'master') renderMaster();
     }
-
     function renderNotice() {
       const el = document.getElementById('pinned-notice');
       if (state.meta.notice && state.meta.notice.trim()) {
@@ -833,7 +766,6 @@
         el.classList.add('hidden');
       }
     }
-
     function renderPendingBadge() {
       const pending = Object.values(state.requests || {}).filter((r) => r && r.status === 'Pending').length;
       const b = document.getElementById('req-badge');
@@ -844,7 +776,6 @@
         b.classList.add('hidden');
       }
     }
-
     // =========================================================================
     // TAB 1: TODAY
     // =========================================================================
@@ -864,7 +795,6 @@
       }
       return alerts;
     }
-
     function ackAlert(dateStr, shift) {
       if (canEditDuty()) {
         dbWrite(`days/${dateStr}/ackAlerts/${shift}`, true);
@@ -874,7 +804,6 @@
         renderToday();
       }
     }
-
     function renderDayDutyCard(dateStr, title) {
       const cnt = getDayShiftCounts(dateStr);
       const isPH = !!(state.days[dateStr] && state.days[dateStr].isPH);
@@ -920,12 +849,10 @@
         </div>
       `;
     }
-
     function getSlotName(id) {
       const s = getSlot(id);
       return s ? s.name : (id || '-');
     }
-
     function renderToday() {
       const today = getTodayStr();
       const tomorrow = addDays(today, 1);
@@ -957,7 +884,6 @@
       html += renderDayDutyCard(tomorrow, '🌅 Tomorrow');
       document.getElementById('view-today').innerHTML = html;
     }
-
     // =========================================================================
     // TAB 2: REGISTER (TABLE FIRST ON TOP, MARKED CONTROLS BELOW!)
     // =========================================================================
@@ -967,13 +893,11 @@
       const today = getTodayStr();
       const yr = Number(ym.slice(0, 4));
       const f = state.filter;
-
       // Filter visible slots
       const visibleSlots = state.slots.filter((s) => {
         if (f === 'MINE') return s.id === state.mySlotId;
         return true;
       });
-
       // 1) REGISTER TABLE FIRST AT THE VERY TOP
       let tableHtml = `
         <div class="reg-wrap" id="reg-scroll-box">
@@ -995,7 +919,6 @@
             </thead>
             <tbody>
       `;
-
       for (let day = 1; day <= totalDays; day++) {
         const dt = `${ym}-${pad2(day)}`;
         const dObj = parseDate(dt);
@@ -1003,7 +926,6 @@
         const isToday = dt === today;
         const dayData = state.days[dt] || {};
         const isPH = !!dayData.isPH;
-
         // Row-level filters
         if (f === 'OT_LV') {
           const hasOtLv = visibleSlots.some((s) => {
@@ -1018,7 +940,6 @@
           });
           if (!hasShift) continue;
         }
-
         const rowCls = `${isToday ? 'today-row' : ''} ${isPH ? 'ph-row' : ''}`.trim();
         tableHtml += `<tr class="${rowCls}" ${isToday ? 'id="today-row-el"' : ''}>`;
         tableHtml += `
@@ -1028,14 +949,12 @@
             ${isToday ? '<span class="today-pill">TODAY</span>' : ''}
             ${isPH ? '<span class="ph-pill">PH</span>' : ''}
           </td>`;
-
         visibleSlots.forEach((s) => {
           const duty = getEffectiveDuty(s.id, dt);
           let tdCls = `col-${s.id} c-shift`;
           if (duty.kind === 'LV') tdCls += ' c-LV';
           else if (duty.kind === 'OL') tdCls += ' c-OL';
           else if (duty.kind === 'OFF') tdCls += ' c-OFF';
-
           let cellHtml = esc(duty.label);
           if (duty.kind === 'OT') {
             cellHtml = `${duty.base === 'OFF' ? 'OFF' : duty.base} <span class="ot-tag">OT-${duty.otShift}</span>`;
@@ -1044,7 +963,6 @@
           }
           tableHtml += `<td class="${tdCls}" onclick="onCellClick('${dt}','${s.id}')">${cellHtml}</td>`;
         });
-
         const areas = dayData.areas || {};
         AREAS.forEach((ar, idx) => {
           const list = areas[ar] || [];
@@ -1054,7 +972,6 @@
         tableHtml += `</tr>`;
       }
       tableHtml += `</tbody></table></div>`;
-
       // 2) MARKED CONTROLS CARD MOVED BELOW THE REGISTER TABLE!
       const controlsHtml = `
         <div class="card ctrl-card">
@@ -1089,13 +1006,10 @@
           </div>
         </div>
       `;
-
       // 3) MONTHLY SUMMARY TABLE BELOW CONTROLS
       const summaryHtml = renderMonthSummaryCard(ym);
-
       document.getElementById('view-register').innerHTML = tableHtml + controlsHtml + summaryHtml;
     }
-
     function renderMonthSummaryCard(ym) {
       const totalDays = daysInMonth(ym);
       const yr = Number(ym.slice(0, 4));
@@ -1148,7 +1062,6 @@
           </div>
         </div>`;
     }
-
     function jumpToToday() {
       state.regMonth = getTodayStr().slice(0, 7);
       state.filter = 'ALL';
@@ -1159,7 +1072,6 @@
         else toast('Today row highlighted!');
       }, 60);
     }
-
     async function togglePH(dateStr) {
       if (!state.isMaster) return;
       const cur = !!(state.days[dateStr] && state.days[dateStr].isPH);
@@ -1167,7 +1079,6 @@
       await writeAudit('Toggle PH', `${dateStr} -> ${!cur ? 'PH' : 'Normal'}`);
       toast(`${shortDateDay(dateStr)} marked as ${!cur ? 'Official PH' : 'Normal Day'}`);
     }
-
     // =========================================================================
     // TAB 3: FESTIVALS & OFFICIAL PH LIST
     // =========================================================================
@@ -1175,7 +1086,6 @@
       const phDates = Object.keys(state.days || {}).filter((d) => state.days[d] && state.days[d].isPH).sort();
       const fests = Object.values(state.festivals || {}).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       const nonVacant = state.slots.filter((s) => !s.isVacant);
-
       let html = `
         <div class="card">
           <div class="card-title">
@@ -1193,14 +1103,12 @@
               </span>`).join('')}
           </div>` : '<div style="color:var(--muted); font-size:12px;">No Official PH dates marked yet.</div>'}
         </div>
-
         <div class="card">
           <div class="card-title">
             <span>🎉 Festivals Tracker (This Year Live & Last Year History)</span>
             ${state.isMaster ? `<button class="btn btn-blue btn-sm" onclick="openFestivalModal()">+ Add Festival</button>` : ''}
           </div>
       `;
-
       if (!fests.length) {
         html += `<div style="color:var(--muted); font-size:12px;">No festivals added yet.</div>`;
       } else {
@@ -1248,7 +1156,6 @@
       html += `</div>`;
       document.getElementById('view-festivals').innerHTML = html;
     }
-
     // =========================================================================
     // TAB 4: MY ROTA & LEDGER & ICS CALENDAR
     // =========================================================================
@@ -1258,7 +1165,6 @@
       const st = getSlotStats(state.mySlotId, yr);
       const today = getTodayStr();
       const ym = state.regMonth;
-
       // Upcoming 14 days
       let upHtml = '';
       for (let i = 0; i < 14; i++) {
@@ -1271,12 +1177,10 @@
             <span class="pill ${cls}">${esc(eff.label)}</span>
           </div>`;
       }
-
       // My Requests
       const myReqs = Object.values(state.requests || {})
         .filter((r) => r && r.slotId === state.mySlotId)
         .sort((a, b) => (b.id || '').localeCompare(a.id || ''));
-
       let html = `
         <div class="card">
           <div class="card-title">
@@ -1296,12 +1200,10 @@
             <button class="btn btn-green" onclick="openRequestModal()">📝 Apply Leave / OT Request</button>
           </div>
         </div>
-
         <div class="card">
           <div class="card-title">📆 Next 14 Days</div>
           ${upHtml}
         </div>
-
         <div class="card">
           <div class="card-title">📨 My Requests</div>
           ${myReqs.length ? myReqs.map((r) => `
@@ -1314,7 +1216,6 @@
               <span class="pill ${r.status === 'Approved' ? 'b-OL' : r.status === 'Rejected' ? 'b-LV' : 'b-PH'}">${r.status}</span>
             </div>`).join('') : '<div style="color:var(--muted); font-size:12px;">No requests submitted.</div>'}
         </div>
-
         <div class="card">
           <div class="card-title">📒 Points & Leave Ledger (${yr})</div>
           <div style="overflow-x:auto;">
@@ -1336,7 +1237,6 @@
       `;
       document.getElementById('view-my').innerHTML = html;
     }
-
     // =========================================================================
     // TAB 5: MASTER & SETTINGS
     // =========================================================================
@@ -1344,7 +1244,6 @@
       const pending = Object.values(state.requests || {}).filter((r) => r && r.status === 'Pending');
       const audits = Object.values(state.audit || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 20);
       const edIds = state.meta.editorIds || [];
-
       let html = `
         <div class="card">
           <div class="card-title">🔐 Account Security</div>
@@ -1355,7 +1254,6 @@
           </div>
         </div>
       `;
-
       if (canEditDuty()) {
         html += `
           <div class="card">
@@ -1373,7 +1271,6 @@
           </div>
         `;
       }
-
       if (state.isMaster) {
         html += `
           <div class="card">
@@ -1409,26 +1306,30 @@
             </div>
             <button class="btn btn-green btn-sm" onclick="saveMasterMeta()">Save Editors & Points Rules</button>
           </div>
-
           <div class="card">
             <div class="card-title">👥 Slots, Points & Leaves Settings</div>
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
               ${state.slots.map((s) => `<button class="btn btn-sm" onclick="openSlotModal('${s.id}')">⚙️ ${esc(s.name)}</button>`).join('')}
             </div>
           </div>
-
           <div class="card">
-            <div class="card-title">💾 Backup & Restore</div>
+            <div class="card-title">💾 Backup, Merge & Restore</div>
             <div class="ctrl-row">
               <button class="btn btn-blue btn-sm" onclick="downloadBackup()">⬇️ Download JSON Backup</button>
-              <label class="btn btn-yellow btn-sm" style="cursor:pointer;">
-                ⬆️ Restore JSON <input type="file" accept=".json" class="hidden" onchange="restoreBackup(event)" />
+              <label class="btn btn-green btn-sm" style="cursor:pointer;">
+                ➕ Merge JSON (Add Only) <input type="file" accept=".json" class="hidden" onchange="mergeBackup(event)" />
               </label>
+              <label class="btn btn-yellow btn-sm" style="cursor:pointer;">
+                ⬆️ Restore JSON (Replace) <input type="file" accept=".json" class="hidden" onchange="restoreBackup(event)" />
+              </label>
+            </div>
+            <div style="font-size:11px; color:var(--muted); line-height:1.5;">
+              <b>Merge JSON:</b> Adds only new dates, entries, areas, PH &amp; festivals. Existing data &amp; points stay untouched.<br>
+              <b>Restore JSON:</b> Replaces entire database with the selected backup file.
             </div>
           </div>
         `;
       }
-
       if (canEditDuty()) {
         html += `
           <div class="card">
@@ -1439,17 +1340,14 @@
               </div>`).join('') || '<div style="color:var(--muted); font-size:12px;">No audit logs yet.</div>'}
           </div>`;
       }
-
       document.getElementById('view-master').innerHTML = html;
     }
-
     function editorOptionsHtml(sel) {
       return `<option value="">-- None --</option>` +
         state.slots.filter((s) => !s.isVacant && !s.isMaster).map((s) =>
           `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.name)} (${s.id})</option>`
         ).join('');
     }
-
     // =========================================================================
     // MODALS & INTERACTIONS
     // =========================================================================
@@ -1460,7 +1358,6 @@
         </div>`;
     }
     function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
-
     function openAccountModal() {
       const slot = getSlot(state.mySlotId);
       showModal(`
@@ -1476,7 +1373,6 @@
         </div>
       `);
     }
-
     function openPasswordModal() {
       showModal(`
         <h3>🔑 Change Password</h3>
@@ -1489,7 +1385,6 @@
         </div>
       `);
     }
-
     async function submitPasswordChange() {
       const cur = document.getElementById('cp-cur').value;
       const nw = document.getElementById('cp-new').value;
@@ -1505,7 +1400,6 @@
         toast('Error: ' + (err.message || 'Could not update password'));
       }
     }
-
     function onCellClick(dateStr, slotId) {
       if (!canEditDuty()) {
         toast('Only Vijay or Rota Editors can edit duties.');
@@ -1550,14 +1444,12 @@
         </div>
       `);
     }
-
     async function saveCellDuty(dateStr, slotId) {
       const type = document.getElementById('ed-type').value;
       const otShift = document.getElementById('ed-otsh').value;
       const noOt = document.getElementById('ed-noot').checked;
       const note = document.getElementById('ed-note').value.trim();
       const baseEl = document.getElementById('ed-base');
-
       if (type === 'NONE' && !noOt && !note) {
         await dbWrite(`days/${dateStr}/entries/${slotId}`, null);
       } else {
@@ -1573,7 +1465,6 @@
       closeModal();
       showWaBanner(buildDayWaText(dateStr));
     }
-
     function onAreaClick(dateStr, area) {
       if (!canEditDuty()) return;
       const list = ((state.days[dateStr] && state.days[dateStr].areas && state.days[dateStr].areas[area]) || []);
@@ -1589,7 +1480,6 @@
         </div>
       `);
     }
-
     function areaRowHtml(r) {
       const opts = `<option value="">-- Select --</option>` + state.slots.filter((s) => !s.isVacant)
         .map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
@@ -1618,7 +1508,6 @@
       closeModal();
       toast('Area cleared.');
     }
-
     // =========================================================================
     // BULK, SWAP, CHECKPOINT, SLOT SETTINGS
     // =========================================================================
@@ -1652,7 +1541,6 @@
         </div>
       `);
     }
-
     async function applyBulk() {
       const slotId = document.getElementById('bk-slot').value;
       const from = document.getElementById('bk-from').value;
@@ -1661,7 +1549,6 @@
       const skipOff = document.getElementById('bk-skipoff').checked;
       const span = diffDays(to, from);
       if (!from || !to || span < 0 || span > 90) return toast('Invalid date range (max 90 days).');
-
       const undoSnapshot = {};
       for (let i = 0; i <= span; i++) {
         const dt = addDays(from, i);
@@ -1686,7 +1573,6 @@
       closeModal();
       toast('Bulk update applied!');
     }
-
     async function performUndo() {
       if (!state.isMaster || !state.lastUndo) return;
       const { slotId, items } = state.lastUndo;
@@ -1697,7 +1583,6 @@
       await dbWrite('lastUndo', null);
       toast('Last bulk action undone!');
     }
-
     function openSwapModal() {
       const today = getTodayStr();
       const opts = state.slots.filter((s) => !s.isVacant).map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
@@ -1712,7 +1597,6 @@
         </div>
       `);
     }
-
     async function applySwap() {
       const dt = document.getElementById('sw-dt').value;
       const m1 = document.getElementById('sw-m1').value;
@@ -1726,7 +1610,6 @@
       closeModal();
       showWaBanner(buildDayWaText(dt));
     }
-
     function openCheckpointModal() {
       if (!state.isMaster) return;
       const today = getTodayStr();
@@ -1744,7 +1627,6 @@
         </div>
       `);
     }
-
     async function saveCheckpoint() {
       const dt = document.getElementById('cp-dt').value;
       if (!dt) return;
@@ -1757,7 +1639,6 @@
       closeModal();
       toast('Checkpoint saved!');
     }
-
     function openSlotModal(slotId) {
       if (!state.isMaster) return;
       const s = getSlot(slotId);
@@ -1776,7 +1657,6 @@
         </div>
       `);
     }
-
     async function saveSlotSettings(slotId, yr, curPts, curLv) {
       const s = getSlot(slotId);
       const name = document.getElementById('sl-name').value.trim() || s.name;
@@ -1784,7 +1664,6 @@
       const targetPts = Number(document.getElementById('sl-pts').value);
       const targetLv = Number(document.getElementById('sl-lv').value);
       const isVacant = document.getElementById('sl-vac').checked;
-
       const updated = {
         ...s, name, offset, isVacant,
         pointsAdj: Number(s.pointsAdj || 0) + (targetPts - curPts),
@@ -1795,7 +1674,6 @@
       closeModal();
       toast('Slot settings updated!');
     }
-
     // =========================================================================
     // REQUESTS & FESTIVALS MODALS
     // =========================================================================
@@ -1820,7 +1698,6 @@
         </div>
       `);
     }
-
     async function submitRequest() {
       const date = document.getElementById('rq-from').value;
       const toDate = document.getElementById('rq-to').value || date;
@@ -1838,7 +1715,6 @@
       closeModal();
       toast('Request submitted!');
     }
-
     function openEditApproveModal(reqId) {
       const r = state.requests[reqId];
       if (!r) return;
@@ -1860,7 +1736,6 @@
         </div>
       `);
     }
-
     async function confirmEditApprove(reqId) {
       const r = state.requests[reqId];
       if (!r) return;
@@ -1875,7 +1750,6 @@
       closeModal();
       await decideReq(reqId, 'Approved', updated);
     }
-
     async function decideReq(reqId, status, overrideObj) {
       const r = overrideObj || state.requests[reqId];
       if (!r) return;
@@ -1899,7 +1773,6 @@
       await writeAudit('Request ' + status, `${r.name} (${r.date}..${r.toDate || r.date}) ${r.type}`);
       toast(`Request ${status}!`);
     }
-
     function openAddPhModal() {
       showModal(`
         <h3>🏛️ Add Official PH Date</h3>
@@ -1917,7 +1790,6 @@
       closeModal();
       toast('Official PH added!');
     }
-
     function openFestivalModal(festId) {
       const f = festId ? state.festivals[festId] : { id: '', name: '', date: getTodayStr(), isPH: false, lastYearLeaves: [], lastYearOTs: [] };
       const nonVac = state.slots.filter((s) => !s.isVacant);
@@ -1944,7 +1816,6 @@
         </div>
       `);
     }
-
     function autoImportLastYear() {
       const dt = document.getElementById('fs-dt').value;
       if (!dt) return;
@@ -1960,7 +1831,6 @@
       });
       toast(`Checked ${lyDt} data!`);
     }
-
     async function saveFestival(existId) {
       const id = existId || ('f_' + Date.now());
       const name = document.getElementById('fs-name').value.trim();
@@ -1974,18 +1844,15 @@
       closeModal();
       toast('Festival saved!');
     }
-
     async function deleteFestival(id) {
       if (!state.isMaster) return;
       await dbWrite(`festivals/${id}`, null);
       toast('Festival deleted.');
     }
-
     async function saveNotice() {
       await dbWrite('meta/notice', document.getElementById('notice-inp').value.trim());
       toast('Notice updated!');
     }
-
     async function saveMasterMeta() {
       const e1 = document.getElementById('ed1-sel').value;
       const e2 = document.getElementById('ed2-sel').value;
@@ -1996,7 +1863,6 @@
       await writeAudit('Meta Settings', `Editors: ${editorIds.join(',') || 'None'}, OT:+${otPts}, LV:-${lvPts}`);
       toast('Master settings saved!');
     }
-
     async function downloadBackup() {
       const snap = await db.ref('/').once('value');
       const blob = new Blob([JSON.stringify(snap.val() || {}, null, 2)], { type: 'application/json' });
@@ -2005,15 +1871,16 @@
       a.download = `ROTA300_Backup_${getTodayStr()}.json`;
       a.click();
     }
-
     function restoreBackup(e) {
       const file = e.target.files[0];
+      e.target.value = '';
       if (!file || !state.isMaster) return;
+      if (!confirm('Warning: Restore JSON will REPLACE the entire database. Use "Merge JSON" if you only want to add new data. Continue?')) return;
       const reader = new FileReader();
       reader.onload = async () => {
         try {
           const data = JSON.parse(reader.result);
-          if (!data.slots) return toast('Invalid backup file.');
+          if (!data || !data.slots) return toast('Invalid backup file.');
           await db.ref('/').set(data);
           toast('Database restored!');
         } catch (err) {
@@ -2022,7 +1889,209 @@
       };
       reader.readAsText(file);
     }
+    function normEntry(ent) {
+      if (!ent || typeof ent !== 'object') return null;
+      const type = ent.type || 'NONE';
+      const noOt = !!ent.noOt;
+      const note = String(ent.note || '').trim();
+      if (type === 'NONE' && !noOt && !note) return null;
+      const out = { type, noOt, note };
+      if (type === 'OT') out.otShift = ent.otShift || 'A';
+      return out;
+    }
+    function mergeBackup(e) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file || !state.isMaster) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const inc = JSON.parse(reader.result);
+          if (!inc || typeof inc !== 'object' || Array.isArray(inc)) {
+            return toast('Invalid JSON file.');
+          }
+          const hasValidSection = ['days', 'festivals', 'checkpoints', 'requests', 'slots', 'meta']
+            .some((k) => inc[k] && typeof inc[k] === 'object');
+          if (!hasValidSection) return toast('No valid ROTA-300 data found in JSON.');
 
+          const snap = await db.ref('/').once('value');
+          const cur = snap.val() || {};
+          const updates = {};
+          const stats = { entries: 0, ph: 0, areas: 0, baseOverrides: 0, checkpoints: 0, festivals: 0, requests: 0 };
+          const conflicts = [];
+
+          // 1) Merge days (Add Only — never overwrite existing data)
+          if (inc.days && typeof inc.days === 'object') {
+            const curDays = cur.days || {};
+            Object.keys(inc.days).sort().forEach((dt) => {
+              const incD = inc.days[dt];
+              if (!incD || typeof incD !== 'object') return;
+              const curD = curDays[dt] || {};
+
+              if (incD.isPH === true) {
+                if (curD.isPH === undefined) {
+                  updates[`days/${dt}/isPH`] = true;
+                  stats.ph++;
+                } else if (curD.isPH === false) {
+                  conflicts.push(`${dt}: Official PH (existing false kept)`);
+                }
+              }
+
+              if (incD.entries && typeof incD.entries === 'object') {
+                const curEnts = curD.entries || {};
+                Object.keys(incD.entries).forEach((sid) => {
+                  const incE = normEntry(incD.entries[sid]);
+                  if (!incE) return;
+                  const curE = normEntry(curEnts[sid]);
+                  if (!curE) {
+                    updates[`days/${dt}/entries/${sid}`] = incE;
+                    stats.entries++;
+                  } else if (JSON.stringify(curE) !== JSON.stringify(incE)) {
+                    conflicts.push(`${dt} ${getSlotName(sid)} entry (${curE.type} kept vs ${incE.type})`);
+                  }
+                });
+              }
+
+              if (incD.baseOverrides && typeof incD.baseOverrides === 'object') {
+                const curBase = curD.baseOverrides || {};
+                Object.keys(incD.baseOverrides).forEach((sid) => {
+                  const incB = incD.baseOverrides[sid];
+                  if (!incB) return;
+                  if (!curBase[sid]) {
+                    updates[`days/${dt}/baseOverrides/${sid}`] = incB;
+                    stats.baseOverrides++;
+                  } else if (curBase[sid] !== incB) {
+                    conflicts.push(`${dt} ${getSlotName(sid)} base (${curBase[sid]} kept vs ${incB})`);
+                  }
+                });
+              }
+
+              if (incD.areas && typeof incD.areas === 'object') {
+                const curAreas = curD.areas || {};
+                Object.keys(incD.areas).forEach((ar) => {
+                  const incList = Array.isArray(incD.areas[ar]) ? incD.areas[ar].filter((p) => p && (p.inId || p.outId)) : [];
+                  if (!incList.length) return;
+                  const curList = Array.isArray(curAreas[ar]) ? curAreas[ar] : [];
+                  if (!curList.length) {
+                    updates[`days/${dt}/areas/${ar}`] = incList;
+                    stats.areas++;
+                  } else if (JSON.stringify(curList) !== JSON.stringify(incList)) {
+                    conflicts.push(`${dt} Area ${ar} (existing kept)`);
+                  }
+                });
+              }
+
+              if (incD.ackAlerts && typeof incD.ackAlerts === 'object') {
+                const curAck = curD.ackAlerts || {};
+                Object.keys(incD.ackAlerts).forEach((sh) => {
+                  if (incD.ackAlerts[sh] && curAck[sh] === undefined) {
+                    updates[`days/${dt}/ackAlerts/${sh}`] = true;
+                  }
+                });
+              }
+            });
+          }
+
+          // 2) Merge checkpoints (Add Only)
+          if (inc.checkpoints && typeof inc.checkpoints === 'object') {
+            const curCps = cur.checkpoints || {};
+            Object.keys(inc.checkpoints).forEach((cpDt) => {
+              if (!curCps[cpDt]) {
+                updates[`checkpoints/${cpDt}`] = inc.checkpoints[cpDt];
+                stats.checkpoints++;
+              } else if (JSON.stringify(curCps[cpDt]) !== JSON.stringify(inc.checkpoints[cpDt])) {
+                conflicts.push(`Checkpoint ${cpDt} (existing kept)`);
+              }
+            });
+          }
+
+          // 3) Merge festivals (Add Only, deduplicate by ID or Name+Date)
+          if (inc.festivals && typeof inc.festivals === 'object') {
+            const curFests = cur.festivals || {};
+            const existingKeys = new Set(
+              Object.values(curFests).filter(Boolean).map((f) => `${String(f.name || '').trim().toLowerCase()}_${f.date || ''}`)
+            );
+            Object.keys(inc.festivals).forEach((fid) => {
+              const f = inc.festivals[fid];
+              if (!f || !f.name) return;
+              const k = `${String(f.name).trim().toLowerCase()}_${f.date || ''}`;
+              if (!curFests[fid] && !existingKeys.has(k)) {
+                updates[`festivals/${fid}`] = f;
+                existingKeys.add(k);
+                stats.festivals++;
+              }
+            });
+          }
+
+          // 4) Merge requests (Add Only)
+          if (inc.requests && typeof inc.requests === 'object') {
+            const curReqs = cur.requests || {};
+            Object.keys(inc.requests).forEach((rid) => {
+              if (!curReqs[rid] && inc.requests[rid]) {
+                updates[`requests/${rid}`] = inc.requests[rid];
+                stats.requests++;
+              }
+            });
+          }
+
+          const totalAdds = Object.values(stats).reduce((a, b) => a + b, 0);
+          state.pendingMerge = { updates, stats, conflicts, fileName: file.name };
+
+          showModal(`
+            <h3>➕ Merge JSON Preview (Add Only)</h3>
+            <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">File: <b>${esc(file.name)}</b></div>
+            <div style="background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; font-size:12px; line-height:1.6;">
+              <div><b>New Duty Entries (OT / LV / OL / NO OT):</b> ${stats.entries}</div>
+              <div><b>New Base Overrides / Swaps:</b> ${stats.baseOverrides}</div>
+              <div><b>New Official PH Dates:</b> ${stats.ph}</div>
+              <div><b>New Area Entries:</b> ${stats.areas}</div>
+              <div><b>New Festivals:</b> ${stats.festivals}</div>
+              <div><b>New Checkpoints:</b> ${stats.checkpoints}</div>
+              <div><b>New Requests:</b> ${stats.requests}</div>
+              <div style="margin-top:4px; color:#6ee7b7;"><b>Slots / Points / Settings:</b> Protected (Not Modified)</div>
+            </div>
+            ${conflicts.length ? `
+              <div style="margin-bottom:10px;">
+                <div style="font-size:12px; font-weight:700; color:#fde047; margin-bottom:4px;">
+                  ⚠️ Conflicts Skipped (${conflicts.length} — existing data kept safe):
+                </div>
+                <div style="max-height:120px; overflow-y:auto; background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:8px; font-size:11px; color:#fca5a5;">
+                  ${conflicts.slice(0, 60).map((c) => `<div>• ${esc(c)}</div>`).join('')}
+                  ${conflicts.length > 60 ? `<div>...and ${conflicts.length - 60} more</div>` : ''}
+                </div>
+              </div>` : ''}
+            <div class="ctrl-row">
+              ${totalAdds > 0
+                ? `<button class="btn btn-green" onclick="confirmMergeBackup()">✅ Confirm Merge (${totalAdds} Additions)</button>`
+                : `<span style="font-size:12px; color:var(--muted);">No new items to add.</span>`}
+              <button class="btn" onclick="state.pendingMerge=null; closeModal();">Cancel</button>
+            </div>
+          `);
+        } catch (err) {
+          toast('Merge failed: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+    async function confirmMergeBackup() {
+      if (!state.isMaster || !state.pendingMerge) return;
+      const { updates, stats, fileName } = state.pendingMerge;
+      const keys = Object.keys(updates);
+      if (!keys.length) {
+        state.pendingMerge = null;
+        closeModal();
+        return;
+      }
+      try {
+        await db.ref('/').update(updates);
+        await writeAudit('Merge JSON', `${fileName}: +${stats.entries} entries, +${stats.areas} areas, +${stats.ph} PH, +${stats.festivals} fests`);
+        state.pendingMerge = null;
+        closeModal();
+        toast(`Merged ${keys.length} new items safely!`);
+      } catch (err) {
+        toast('Merge write failed: ' + (err.message || 'Permission denied'));
+      }
+    }
     async function clearCacheReload() {
       if ('caches' in window) {
         const keys = await caches.keys();
@@ -2034,7 +2103,6 @@
       }
       location.reload(true);
     }
-
     // =========================================================================
     // EXPORTS: WHATSAPP TEXT, CSV, ICS CALENDAR, PNG PHOTO CARDS, MONTH PDF
     // =========================================================================
@@ -2051,14 +2119,12 @@
       if (cnt.OL.length) txt += `• OL: ${cnt.OL.map((x) => x.slot.name).join(', ')}\n`;
       return txt;
     }
-
     function build7DayWaText() {
       const today = getTodayStr();
       let txt = '*7-DAY SHIFT ROTA*\n\n';
       for (let i = 0; i < 7; i++) txt += buildDayWaText(addDays(today, i)) + '\n';
       return txt;
     }
-
     function exportCsv(ym) {
       const total = daysInMonth(ym);
       const headers = ['Date', ...state.slots.map((s) => s.name), ...AREAS];
@@ -2079,7 +2145,6 @@
       a.download = `Shift_Rota_${ym}.csv`;
       a.click();
     }
-
     function downloadMemberIcs(slotId, ym) {
       const slot = getSlot(slotId);
       const total = daysInMonth(ym);
@@ -2119,7 +2184,6 @@
       a.click();
       toast('Calendar .ics downloaded!');
     }
-
     async function shareCanvas(canvas, filename, title) {
       canvas.toBlob(async (blob) => {
         const file = new File([blob], filename, { type: 'image/png' });
@@ -2133,7 +2197,6 @@
         toast('Photo downloaded!');
       }, 'image/png');
     }
-
     function shareDayPhoto(dateStr) {
       const cnt = getDayShiftCounts(dateStr);
       const isPH = !!(state.days[dateStr] && state.days[dateStr].isPH);
@@ -2144,7 +2207,6 @@
       ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 0, c.width, 90);
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
       ctx.fillText(`SHIFT DUTY CARD — ${shortDateDay(dateStr)}${isPH ? ' [PH]' : ''}`, 36, 56);
-
       ['A', 'B', 'C'].forEach((sh, idx) => {
         const x = 36 + idx * 282, y = 125, w = 264, h = 340;
         ctx.fillStyle = '#1e293b'; ctx.fillRect(x, y, w, h);
@@ -2157,14 +2219,12 @@
           ctx.fillText(`${m.slot.name}${m.isOt ? ' (OT)' : ''}`, x + 18, y + 110 + mi * 46);
         });
       });
-
       ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 22px sans-serif';
       ctx.fillText(`OFF: ${cnt.OFF.map((x) => x.slot.name).join(', ') || 'None'}`, 36, 515);
       ctx.fillStyle = '#f87171';
       ctx.fillText(`LV: ${cnt.LV.map((x) => x.slot.name).join(', ') || 'None'}   |   OL: ${cnt.OL.map((x) => x.slot.name).join(', ') || 'None'}`, 36, 560);
       shareCanvas(c, `Duty_${dateStr}.png`, `Duty Card ${dateStr}`);
     }
-
     function shareMonthPhoto(ym) {
       const total = daysInMonth(ym);
       const today = getTodayStr();
@@ -2179,14 +2239,12 @@
       ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px sans-serif';
       ctx.fillText(`SHIFT ROTA REGISTER — ${monthLabel(ym).toUpperCase()}`, pad, 48);
-
       // Header row
       let x = pad, y = 76;
       ctx.fillStyle = '#5eead4'; ctx.fillRect(x, y, colW[0], hdrH);
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px sans-serif';
       ctx.fillText('Date / Day', x + 14, y + 33);
       x += colW[0];
-
       state.slots.forEach((s, i) => {
         const pal = COL_RGB[s.id] || { hdr: '#5eead4', cell: '#1e293b', txt: '#ffffff' };
         const st = getSlotStats(s.id, yr);
@@ -2197,7 +2255,6 @@
         ctx.fillText(s.isVacant ? 'VACANT' : `${st.pts} / ${st.leaves}`, x + 12, y + 44);
         x += colW[i + 1];
       });
-
       // Rows
       for (let d = 1; d <= total; d++) {
         const dt = `${ym}-${pad2(d)}`;
@@ -2206,14 +2263,12 @@
         const isPH = !!(state.days[dt] && state.days[dt].isPH);
         const isSun = parseDate(dt).getDay() === 0;
         let rx = pad;
-
         ctx.fillStyle = isToday ? '#0284c7' : isPH ? '#fde047' : isSun ? '#9d174d' : '#164e63';
         ctx.fillRect(rx, ry, colW[0], rowH - 1);
         ctx.fillStyle = isPH && !isToday ? '#0f172a' : '#ffffff';
         ctx.font = 'bold 14px sans-serif';
         ctx.fillText(shortDateDay(dt) + (isToday ? ' TODAY' : isPH ? ' PH' : ''), rx + 8, ry + 22);
         rx += colW[0];
-
         state.slots.forEach((s, i) => {
           const eff = getEffectiveDuty(s.id, dt);
           const pal = COL_RGB[s.id] || { cell: '#1e293b', txt: '#ffffff' };
@@ -2230,7 +2285,6 @@
       }
       shareCanvas(c, `Register_${ym}.png`, `Shift Rota ${monthLabel(ym)}`);
     }
-
     async function sendMonthPdf(ym) {
       if (!window.jspdf) return toast('PDF library loading, try again.');
       const { jsPDF } = window.jspdf;
@@ -2275,7 +2329,6 @@
       doc.save(`Shift_Rota_${ym}.pdf`);
       toast('Month PDF downloaded!');
     }
-
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
