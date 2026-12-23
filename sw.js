@@ -1,11 +1,14 @@
-const CACHE_NAME = 'shift-rota-v4';
+const CACHE_NAME = 'shift-rota-v6';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -28,7 +31,11 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (req.url.includes('firebaseio.com') || req.url.includes('firebasedatabase.app')) return;
+  if (
+    req.url.includes('firebaseio.com') ||
+    req.url.includes('firebasedatabase.app') ||
+    req.url.includes('googleapis.com')
+  ) return;
   e.respondWith(
     fetch(req)
       .then((res) => {
