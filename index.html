@@ -239,7 +239,7 @@
     }
     .ot-tag {
       display: inline-block; background: #f97316; color: #ffffff;
-      font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 6px; margin-left: 3px;
+      font-size: 12px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
     }
     .noot-tag {
       display: inline-block; background: #0f172a; color: #fca5a5;
@@ -684,7 +684,7 @@
       }
       if (type === 'OT') {
         const otShift = entry.otShift || (base === 'OFF' ? 'A' : (base === 'A' ? 'B' : base === 'B' ? 'C' : 'A'));
-        const lbl = base === 'OFF' ? `OT-${otShift}` : `${base}+${otShift}`;
+        const lbl = `${base}+${otShift}`;
         return { base, kind: 'OT', label: lbl, shift: base === 'OFF' ? null : base, otShift, noOt, isPH, note: entry.note || '' };
       }
       const lbl = base + (noOt ? ' (NO OT)' : '');
@@ -957,7 +957,7 @@
           else if (duty.kind === 'OFF') tdCls += ' c-OFF';
           let cellHtml = esc(duty.label);
           if (duty.kind === 'OT') {
-            cellHtml = `${duty.base === 'OFF' ? 'OFF' : duty.base} <span class="ot-tag">OT-${duty.otShift}</span>`;
+            cellHtml = `<span class="ot-tag">${esc(duty.base)}+${esc(duty.otShift)}</span>`;
           } else if (duty.noOt) {
             cellHtml = `${duty.base} <span class="noot-tag">NO OT</span>`;
           }
@@ -1316,15 +1316,16 @@
             <div class="card-title">💾 Backup, Merge & Restore</div>
             <div class="ctrl-row">
               <button class="btn btn-blue btn-sm" onclick="downloadBackup()">⬇️ Download JSON Backup</button>
+              <button class="btn btn-purple btn-sm" onclick="openPasteMergeModal()">📋 Paste JSON & Merge</button>
               <label class="btn btn-green btn-sm" style="cursor:pointer;">
-                ➕ Merge JSON (Add Only) <input type="file" accept=".json" class="hidden" onchange="mergeBackup(event)" />
+                ➕ Merge JSON (File) <input type="file" accept=".json" class="hidden" onchange="mergeBackup(event)" />
               </label>
               <label class="btn btn-yellow btn-sm" style="cursor:pointer;">
                 ⬆️ Restore JSON (Replace) <input type="file" accept=".json" class="hidden" onchange="restoreBackup(event)" />
               </label>
             </div>
             <div style="font-size:11px; color:var(--muted); line-height:1.5;">
-              <b>Merge JSON:</b> Adds only new dates, entries, areas, PH &amp; festivals. Existing data &amp; points stay untouched.<br>
+              <b>Paste / Merge JSON:</b> Adds only new dates, entries, areas, PH &amp; festivals. Existing data &amp; points stay untouched.<br>
               <b>Restore JSON:</b> Replaces entire database with the selected backup file.
             </div>
           </div>
@@ -1899,179 +1900,205 @@
       if (type === 'OT') out.otShift = ent.otShift || 'A';
       return out;
     }
+    function openPasteMergeModal() {
+      if (!state.isMaster) return;
+      showModal(`
+        <h3>📋 Paste JSON & Merge (Add Only)</h3>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+          Paste your JSON text below. Existing entries, points &amp; settings will NOT be overwritten.
+        </div>
+        <div class="fg">
+          <textarea id="paste-json-inp" class="inp" rows="10" placeholder='{"days": { ... }}'></textarea>
+        </div>
+        <div class="ctrl-row">
+          <button class="btn btn-green" onclick="submitPasteMerge()">Preview & Merge</button>
+          <button class="btn" onclick="document.getElementById('paste-json-inp').value=''">Clear</button>
+          <button class="btn" onclick="closeModal()">Cancel</button>
+        </div>
+      `);
+    }
+    async function submitPasteMerge() {
+      const raw = (document.getElementById('paste-json-inp').value || '').trim();
+      if (!raw) return toast('Please paste JSON text first.');
+      await processMergeJson(raw, 'Pasted JSON');
+    }
     function mergeBackup(e) {
       const file = e.target.files[0];
       e.target.value = '';
       if (!file || !state.isMaster) return;
       const reader = new FileReader();
       reader.onload = async () => {
-        try {
-          const inc = JSON.parse(reader.result);
-          if (!inc || typeof inc !== 'object' || Array.isArray(inc)) {
-            return toast('Invalid JSON file.');
-          }
-          const hasValidSection = ['days', 'festivals', 'checkpoints', 'requests', 'slots', 'meta']
-            .some((k) => inc[k] && typeof inc[k] === 'object');
-          if (!hasValidSection) return toast('No valid ROTA-300 data found in JSON.');
-
-          const snap = await db.ref('/').once('value');
-          const cur = snap.val() || {};
-          const updates = {};
-          const stats = { entries: 0, ph: 0, areas: 0, baseOverrides: 0, checkpoints: 0, festivals: 0, requests: 0 };
-          const conflicts = [];
-
-          // 1) Merge days (Add Only — never overwrite existing data)
-          if (inc.days && typeof inc.days === 'object') {
-            const curDays = cur.days || {};
-            Object.keys(inc.days).sort().forEach((dt) => {
-              const incD = inc.days[dt];
-              if (!incD || typeof incD !== 'object') return;
-              const curD = curDays[dt] || {};
-
-              if (incD.isPH === true) {
-                if (curD.isPH === undefined) {
-                  updates[`days/${dt}/isPH`] = true;
-                  stats.ph++;
-                } else if (curD.isPH === false) {
-                  conflicts.push(`${dt}: Official PH (existing false kept)`);
-                }
-              }
-
-              if (incD.entries && typeof incD.entries === 'object') {
-                const curEnts = curD.entries || {};
-                Object.keys(incD.entries).forEach((sid) => {
-                  const incE = normEntry(incD.entries[sid]);
-                  if (!incE) return;
-                  const curE = normEntry(curEnts[sid]);
-                  if (!curE) {
-                    updates[`days/${dt}/entries/${sid}`] = incE;
-                    stats.entries++;
-                  } else if (JSON.stringify(curE) !== JSON.stringify(incE)) {
-                    conflicts.push(`${dt} ${getSlotName(sid)} entry (${curE.type} kept vs ${incE.type})`);
-                  }
-                });
-              }
-
-              if (incD.baseOverrides && typeof incD.baseOverrides === 'object') {
-                const curBase = curD.baseOverrides || {};
-                Object.keys(incD.baseOverrides).forEach((sid) => {
-                  const incB = incD.baseOverrides[sid];
-                  if (!incB) return;
-                  if (!curBase[sid]) {
-                    updates[`days/${dt}/baseOverrides/${sid}`] = incB;
-                    stats.baseOverrides++;
-                  } else if (curBase[sid] !== incB) {
-                    conflicts.push(`${dt} ${getSlotName(sid)} base (${curBase[sid]} kept vs ${incB})`);
-                  }
-                });
-              }
-
-              if (incD.areas && typeof incD.areas === 'object') {
-                const curAreas = curD.areas || {};
-                Object.keys(incD.areas).forEach((ar) => {
-                  const incList = Array.isArray(incD.areas[ar]) ? incD.areas[ar].filter((p) => p && (p.inId || p.outId)) : [];
-                  if (!incList.length) return;
-                  const curList = Array.isArray(curAreas[ar]) ? curAreas[ar] : [];
-                  if (!curList.length) {
-                    updates[`days/${dt}/areas/${ar}`] = incList;
-                    stats.areas++;
-                  } else if (JSON.stringify(curList) !== JSON.stringify(incList)) {
-                    conflicts.push(`${dt} Area ${ar} (existing kept)`);
-                  }
-                });
-              }
-
-              if (incD.ackAlerts && typeof incD.ackAlerts === 'object') {
-                const curAck = curD.ackAlerts || {};
-                Object.keys(incD.ackAlerts).forEach((sh) => {
-                  if (incD.ackAlerts[sh] && curAck[sh] === undefined) {
-                    updates[`days/${dt}/ackAlerts/${sh}`] = true;
-                  }
-                });
-              }
-            });
-          }
-
-          // 2) Merge checkpoints (Add Only)
-          if (inc.checkpoints && typeof inc.checkpoints === 'object') {
-            const curCps = cur.checkpoints || {};
-            Object.keys(inc.checkpoints).forEach((cpDt) => {
-              if (!curCps[cpDt]) {
-                updates[`checkpoints/${cpDt}`] = inc.checkpoints[cpDt];
-                stats.checkpoints++;
-              } else if (JSON.stringify(curCps[cpDt]) !== JSON.stringify(inc.checkpoints[cpDt])) {
-                conflicts.push(`Checkpoint ${cpDt} (existing kept)`);
-              }
-            });
-          }
-
-          // 3) Merge festivals (Add Only, deduplicate by ID or Name+Date)
-          if (inc.festivals && typeof inc.festivals === 'object') {
-            const curFests = cur.festivals || {};
-            const existingKeys = new Set(
-              Object.values(curFests).filter(Boolean).map((f) => `${String(f.name || '').trim().toLowerCase()}_${f.date || ''}`)
-            );
-            Object.keys(inc.festivals).forEach((fid) => {
-              const f = inc.festivals[fid];
-              if (!f || !f.name) return;
-              const k = `${String(f.name).trim().toLowerCase()}_${f.date || ''}`;
-              if (!curFests[fid] && !existingKeys.has(k)) {
-                updates[`festivals/${fid}`] = f;
-                existingKeys.add(k);
-                stats.festivals++;
-              }
-            });
-          }
-
-          // 4) Merge requests (Add Only)
-          if (inc.requests && typeof inc.requests === 'object') {
-            const curReqs = cur.requests || {};
-            Object.keys(inc.requests).forEach((rid) => {
-              if (!curReqs[rid] && inc.requests[rid]) {
-                updates[`requests/${rid}`] = inc.requests[rid];
-                stats.requests++;
-              }
-            });
-          }
-
-          const totalAdds = Object.values(stats).reduce((a, b) => a + b, 0);
-          state.pendingMerge = { updates, stats, conflicts, fileName: file.name };
-
-          showModal(`
-            <h3>➕ Merge JSON Preview (Add Only)</h3>
-            <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">File: <b>${esc(file.name)}</b></div>
-            <div style="background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; font-size:12px; line-height:1.6;">
-              <div><b>New Duty Entries (OT / LV / OL / NO OT):</b> ${stats.entries}</div>
-              <div><b>New Base Overrides / Swaps:</b> ${stats.baseOverrides}</div>
-              <div><b>New Official PH Dates:</b> ${stats.ph}</div>
-              <div><b>New Area Entries:</b> ${stats.areas}</div>
-              <div><b>New Festivals:</b> ${stats.festivals}</div>
-              <div><b>New Checkpoints:</b> ${stats.checkpoints}</div>
-              <div><b>New Requests:</b> ${stats.requests}</div>
-              <div style="margin-top:4px; color:#6ee7b7;"><b>Slots / Points / Settings:</b> Protected (Not Modified)</div>
-            </div>
-            ${conflicts.length ? `
-              <div style="margin-bottom:10px;">
-                <div style="font-size:12px; font-weight:700; color:#fde047; margin-bottom:4px;">
-                  ⚠️ Conflicts Skipped (${conflicts.length} — existing data kept safe):
-                </div>
-                <div style="max-height:120px; overflow-y:auto; background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:8px; font-size:11px; color:#fca5a5;">
-                  ${conflicts.slice(0, 60).map((c) => `<div>• ${esc(c)}</div>`).join('')}
-                  ${conflicts.length > 60 ? `<div>...and ${conflicts.length - 60} more</div>` : ''}
-                </div>
-              </div>` : ''}
-            <div class="ctrl-row">
-              ${totalAdds > 0
-                ? `<button class="btn btn-green" onclick="confirmMergeBackup()">✅ Confirm Merge (${totalAdds} Additions)</button>`
-                : `<span style="font-size:12px; color:var(--muted);">No new items to add.</span>`}
-              <button class="btn" onclick="state.pendingMerge=null; closeModal();">Cancel</button>
-            </div>
-          `);
-        } catch (err) {
-          toast('Merge failed: ' + err.message);
-        }
+        await processMergeJson(reader.result, file.name);
       };
       reader.readAsText(file);
+    }
+    async function processMergeJson(rawText, sourceLabel) {
+      if (!state.isMaster) return;
+      try {
+        const inc = JSON.parse(rawText);
+        if (!inc || typeof inc !== 'object' || Array.isArray(inc)) {
+          return toast('Invalid JSON format.');
+        }
+        const hasValidSection = ['days', 'festivals', 'checkpoints', 'requests', 'slots', 'meta']
+          .some((k) => inc[k] && typeof inc[k] === 'object');
+        if (!hasValidSection) return toast('No valid ROTA-300 data found in JSON.');
+
+        const snap = await db.ref('/').once('value');
+        const cur = snap.val() || {};
+        const updates = {};
+        const stats = { entries: 0, ph: 0, areas: 0, baseOverrides: 0, checkpoints: 0, festivals: 0, requests: 0 };
+        const conflicts = [];
+
+        // 1) Merge days (Add Only — never overwrite existing data)
+        if (inc.days && typeof inc.days === 'object') {
+          const curDays = cur.days || {};
+          Object.keys(inc.days).sort().forEach((dt) => {
+            const incD = inc.days[dt];
+            if (!incD || typeof incD !== 'object') return;
+            const curD = curDays[dt] || {};
+
+            if (incD.isPH === true) {
+              if (curD.isPH === undefined) {
+                updates[`days/${dt}/isPH`] = true;
+                stats.ph++;
+              } else if (curD.isPH === false) {
+                conflicts.push(`${dt}: Official PH (existing false kept)`);
+              }
+            }
+
+            if (incD.entries && typeof incD.entries === 'object') {
+              const curEnts = curD.entries || {};
+              Object.keys(incD.entries).forEach((sid) => {
+                const incE = normEntry(incD.entries[sid]);
+                if (!incE) return;
+                const curE = normEntry(curEnts[sid]);
+                if (!curE) {
+                  updates[`days/${dt}/entries/${sid}`] = incE;
+                  stats.entries++;
+                } else if (JSON.stringify(curE) !== JSON.stringify(incE)) {
+                  conflicts.push(`${dt} ${getSlotName(sid)} entry (${curE.type} kept vs ${incE.type})`);
+                }
+              });
+            }
+
+            if (incD.baseOverrides && typeof incD.baseOverrides === 'object') {
+              const curBase = curD.baseOverrides || {};
+              Object.keys(incD.baseOverrides).forEach((sid) => {
+                const incB = incD.baseOverrides[sid];
+                if (!incB) return;
+                if (!curBase[sid]) {
+                  updates[`days/${dt}/baseOverrides/${sid}`] = incB;
+                  stats.baseOverrides++;
+                } else if (curBase[sid] !== incB) {
+                  conflicts.push(`${dt} ${getSlotName(sid)} base (${curBase[sid]} kept vs ${incB})`);
+                }
+              });
+            }
+
+            if (incD.areas && typeof incD.areas === 'object') {
+              const curAreas = curD.areas || {};
+              Object.keys(incD.areas).forEach((ar) => {
+                const incList = Array.isArray(incD.areas[ar]) ? incD.areas[ar].filter((p) => p && (p.inId || p.outId)) : [];
+                if (!incList.length) return;
+                const curList = Array.isArray(curAreas[ar]) ? curAreas[ar] : [];
+                if (!curList.length) {
+                  updates[`days/${dt}/areas/${ar}`] = incList;
+                  stats.areas++;
+                } else if (JSON.stringify(curList) !== JSON.stringify(incList)) {
+                  conflicts.push(`${dt} Area ${ar} (existing kept)`);
+                }
+              });
+            }
+
+            if (incD.ackAlerts && typeof incD.ackAlerts === 'object') {
+              const curAck = curD.ackAlerts || {};
+              Object.keys(incD.ackAlerts).forEach((sh) => {
+                if (incD.ackAlerts[sh] && curAck[sh] === undefined) {
+                  updates[`days/${dt}/ackAlerts/${sh}`] = true;
+                }
+              });
+            }
+          });
+        }
+
+        // 2) Merge checkpoints (Add Only)
+        if (inc.checkpoints && typeof inc.checkpoints === 'object') {
+          const curCps = cur.checkpoints || {};
+          Object.keys(inc.checkpoints).forEach((cpDt) => {
+            if (!curCps[cpDt]) {
+              updates[`checkpoints/${cpDt}`] = inc.checkpoints[cpDt];
+              stats.checkpoints++;
+            } else if (JSON.stringify(curCps[cpDt]) !== JSON.stringify(inc.checkpoints[cpDt])) {
+              conflicts.push(`Checkpoint ${cpDt} (existing kept)`);
+            }
+          });
+        }
+
+        // 3) Merge festivals (Add Only, deduplicate by ID or Name+Date)
+        if (inc.festivals && typeof inc.festivals === 'object') {
+          const curFests = cur.festivals || {};
+          const existingKeys = new Set(
+            Object.values(curFests).filter(Boolean).map((f) => `${String(f.name || '').trim().toLowerCase()}_${f.date || ''}`)
+          );
+          Object.keys(inc.festivals).forEach((fid) => {
+            const f = inc.festivals[fid];
+            if (!f || !f.name) return;
+            const k = `${String(f.name).trim().toLowerCase()}_${f.date || ''}`;
+            if (!curFests[fid] && !existingKeys.has(k)) {
+              updates[`festivals/${fid}`] = f;
+              existingKeys.add(k);
+              stats.festivals++;
+            }
+          });
+        }
+
+        // 4) Merge requests (Add Only)
+        if (inc.requests && typeof inc.requests === 'object') {
+          const curReqs = cur.requests || {};
+          Object.keys(inc.requests).forEach((rid) => {
+            if (!curReqs[rid] && inc.requests[rid]) {
+              updates[`requests/${rid}`] = inc.requests[rid];
+              stats.requests++;
+            }
+          });
+        }
+
+        const totalAdds = Object.values(stats).reduce((a, b) => a + b, 0);
+        state.pendingMerge = { updates, stats, conflicts, fileName: sourceLabel };
+
+        showModal(`
+          <h3>➕ Merge JSON Preview (Add Only)</h3>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Source: <b>${esc(sourceLabel)}</b></div>
+          <div style="background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; font-size:12px; line-height:1.6;">
+            <div><b>New Duty Entries (OT / LV / OL / NO OT):</b> ${stats.entries}</div>
+            <div><b>New Base Overrides / Swaps:</b> ${stats.baseOverrides}</div>
+            <div><b>New Official PH Dates:</b> ${stats.ph}</div>
+            <div><b>New Area Entries:</b> ${stats.areas}</div>
+            <div><b>New Festivals:</b> ${stats.festivals}</div>
+            <div><b>New Checkpoints:</b> ${stats.checkpoints}</div>
+            <div><b>New Requests:</b> ${stats.requests}</div>
+            <div style="margin-top:4px; color:#6ee7b7;"><b>Slots / Points / Settings:</b> Protected (Not Modified)</div>
+          </div>
+          ${conflicts.length ? `
+            <div style="margin-bottom:10px;">
+              <div style="font-size:12px; font-weight:700; color:#fde047; margin-bottom:4px;">
+                ⚠️ Conflicts Skipped (${conflicts.length} — existing data kept safe):
+              </div>
+              <div style="max-height:120px; overflow-y:auto; background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:8px; font-size:11px; color:#fca5a5;">
+                ${conflicts.slice(0, 60).map((c) => `<div>• ${esc(c)}</div>`).join('')}
+                ${conflicts.length > 60 ? `<div>...and ${conflicts.length - 60} more</div>` : ''}
+              </div>
+            </div>` : ''}
+          <div class="ctrl-row">
+            ${totalAdds > 0
+              ? `<button class="btn btn-green" onclick="confirmMergeBackup()">✅ Confirm Merge (${totalAdds} Additions)</button>`
+              : `<span style="font-size:12px; color:var(--muted);">No new items to add.</span>`}
+            <button class="btn" onclick="state.pendingMerge=null; closeModal();">Cancel</button>
+          </div>
+        `);
+      } catch (err) {
+        toast('Invalid JSON: ' + err.message);
+      }
     }
     async function confirmMergeBackup() {
       if (!state.isMaster || !state.pendingMerge) return;
@@ -2161,7 +2188,7 @@
             `UID:rota-${slotId}-${ymd}@rota300`,
             `DTSTART:${ymd}T${st.start}`,
             `DTEND:${endYmd}T${st.end}`,
-            `SUMMARY:Shift ${eff.shift}${eff.kind === 'OT' ? ' + OT ' + eff.otShift : ''}${eff.isPH ? ' [PH]' : ''}`,
+            `SUMMARY:Shift ${eff.shift}${eff.kind === 'OT' ? '+' + eff.otShift : ''}${eff.isPH ? ' [PH]' : ''}`,
             'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:Shift starts in 1 hour', 'END:VALARM',
             'END:VEVENT'
           );
