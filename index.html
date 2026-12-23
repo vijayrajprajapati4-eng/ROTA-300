@@ -10,25 +10,26 @@
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--card2:#273549;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--border:#334155}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding-bottom:74px;font-size:14px}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding-bottom:76px;font-size:14px}
 header{position:sticky;top:0;z-index:30;background:#0f172aee;backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .brand{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
 .status-pill{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600;background:#1e293b;border:1px solid var(--border)}
 .st-live{color:var(--green);border-color:#22c55e55}
 .st-off{color:var(--amber);border-color:#f59e0b55}
 .user-btn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
-main{padding:12px;max-width:1100px;margin:0 auto}
+main{padding:12px;max-width:1320px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 h2{margin:0 0 8px;font-size:15px}
 h3{margin:0 0 6px;font-size:13px;color:var(--muted)}
 .btn{background:var(--accent);color:#0f172a;border:none;border-radius:8px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer}
-.btn-sm{padding:5px 9px;font-size:12px}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-sm{padding:6px 10px;font-size:12px}
 .btn-sec{background:var(--card2);color:var(--text);border:1px solid var(--border)}
 .btn-green{background:var(--green);color:#052e16}
 .btn-red{background:var(--red);color:#fff}
-.btn-yellow{background:#facc15;color:#111827}
+.btn-yellow,.btn-amber{background:#facc15;color:#111827}
 input,select,textarea{background:#0f172a;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:13px;width:100%}
 label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -42,22 +43,23 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .b-PH{background:#facc15;color:#111827}
 .b-NOOT{background:#ef4444;color:#fff;font-size:9px;padding:1px 4px}
 .alert{background:#7f1d1d99;border:1px solid var(--red);color:#fecaca;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:10px}
+.wa-banner{background:#14532d;border:1px solid #22c55e;color:#dcfce7;padding:9px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#0f172aee;backdrop-filter:blur(8px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr)}
 .nav button{background:none;border:none;color:var(--muted);padding:10px 4px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 .nav button.active{color:var(--accent)}
 .nav span.ico{font-size:18px}
 
-/* Register Table & Bright Colours */
-.table-wrap{overflow:auto;max-height:74vh;border:1px solid var(--border);border-radius:10px;background:#0f172a}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:820px}
-th,td{border-right:1px solid #334155;border-bottom:1px solid #334155;padding:6px 5px;text-align:center;vertical-align:middle}
-thead th{position:sticky;top:0;z-index:5}
-th.th-date{left:0;z-index:10;background:#0e7490;color:#ffffff;border-right:2px solid #7dd3fc}
-th.th-name{background:#1d4ed8;color:#ffffff}
-th.th-vacant{background:#facc15;color:#111827;border-bottom:2px solid #ca8a04}
-th.th-area{background:#4338ca;color:#ffffff}
+/* Bigger Register Table & Bright Mint-Aqua Top Name Line */
+.table-wrap{overflow:auto;max-height:78vh;border:2px solid #5eead4;border-radius:12px;background:#0f172a}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:1120px}
+th,td{border-right:1px solid #334155;border-bottom:1px solid #334155;padding:10px 8px;text-align:center;vertical-align:middle;min-width:86px}
+td{height:56px}
+thead th{position:sticky;top:0;z-index:6;background:#5eead4!important;color:#0f172a!important;border-right:1px solid #0f766e!important;border-bottom:3px solid #0d9488!important;font-size:14px;font-weight:800;padding:11px 8px}
+th.th-date{left:0;z-index:12;border-right:2px solid #0f766e!important;min-width:116px}
+th.th-name{cursor:pointer}
+th.th-name:hover{filter:brightness(0.95)}
 
-td.col-date{position:sticky;left:0;z-index:4;background:#164e63;color:#ecfeff;white-space:nowrap;border-right:2px solid #7dd3fc;cursor:pointer}
+td.col-date{position:sticky;left:0;z-index:4;background:#164e63;color:#ecfeff;white-space:nowrap;border-right:2px solid #7dd3fc;cursor:pointer;font-size:13px;min-width:116px}
 td.col-sun{background:#9d174d;color:#fce7f3}
 td.cell-click{cursor:pointer}
 td.cell-click:hover{filter:brightness(1.12)}
@@ -70,13 +72,13 @@ td.c-OFF{background:#334155;color:#cbd5e1}
 td.c-OFFDUTY{background:#0f766e;color:#ccfbf1}
 td.c-LV{background:#dc2626!important;color:#ffffff!important;font-weight:800}
 td.c-OL{background:#16a34a!important;color:#ffffff!important;font-weight:800}
-td.c-AREA{background:#312e81;color:#e0e7ff}
+td.c-AREA{background:#312e81;color:#e0e7ff;min-width:96px}
 
 /* VACANT Poori Khadi Line Yellow */
 td.col-vacant{background:#fde047!important;color:#111827!important;font-weight:800;border-right:1px solid #ca8a04}
 td.col-vacant .ot-txt{color:#14532d!important}
 
-/* PH Poori Aadi Line Yellow (Same as VACANT) */
+/* PH Poori Aadi Line Yellow */
 tr.ph-row td{background:#fde047!important;color:#111827!important;font-weight:800;border-bottom:1px solid #ca8a04}
 tr.ph-row td .ot-txt,tr.ph-row td .ar-in,tr.ph-row td .ar-out{color:#14532d!important}
 tr.ph-row td .ph-pill{background:#854d0e;color:#fef08a;padding:1px 5px;border-radius:4px;font-size:10px}
@@ -84,19 +86,22 @@ tr.ph-row td .ph-pill{background:#854d0e;color:#fef08a;padding:1px 5px;border-ra
 /* Today Highlight */
 tr.today-row td{border-top:2px solid #38bdf8;border-bottom:2px solid #38bdf8}
 
-.sub-num{font-size:10px;background:#0f172ab3;color:#7dd3fc;padding:1px 5px;border-radius:4px;display:inline-block;margin-bottom:2px;font-weight:800}
-th.th-vacant .sub-num{background:#854d0e;color:#fef08a}
-.ot-txt{font-size:10px;color:#86efac;font-weight:700}
-.ar-in{font-size:11px;color:#4ade80;font-weight:700}
-.ar-out{font-size:11px;color:#fcd34d;font-weight:700}
-.note-dot{font-size:10px}
+.sub-num{font-size:11px;background:#0f172a;color:#5eead4;padding:2px 7px;border-radius:5px;display:inline-block;margin-bottom:4px;font-weight:800}
+.vac-tag{font-size:10px;background:#facc15;color:#111827;padding:1px 5px;border-radius:4px;margin-left:3px;font-weight:800}
+.ot-txt{font-size:11px;color:#86efac;font-weight:700;margin-top:2px}
+.ar-in{font-size:12px;color:#4ade80;font-weight:700}
+.ar-out{font-size:12px;color:#fcd34d;font-weight:700}
+.note-dot{font-size:11px;margin-top:2px}
+.base-ovr-dot{font-size:9px;color:#fde047;display:block}
 .modal-bg{position:fixed;inset:0;z-index:50;background:#000a;display:none;align-items:flex-end;justify-content:center}
 .modal-bg.open{display:flex}
-.modal{background:var(--card);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:14px;border-top:1px solid var(--border)}
+.modal{background:var(--card);width:100%;max-width:540px;max-height:90vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:14px;border-top:1px solid var(--border)}
 .muted{color:var(--muted);font-size:12px}
 .chip{display:inline-flex;align-items:center;gap:4px;background:var(--card2);border:1px solid var(--border);border-radius:99px;padding:3px 9px;font-size:12px}
+.login-box{max-width:400px;margin:28px auto}
+.master-box{background:#0f172a;border:1px solid #facc1566;border-radius:10px;padding:10px;margin-top:10px}
 @media print{
-  header,.nav,.no-print{display:none!important}
+  header,.nav,.no-print,.wa-banner{display:none!important}
   body{background:#fff;color:#000;padding:0}
   .card,.table-wrap{border:none;background:#fff;max-height:none;overflow:visible}
   th,td{border:1px solid #000!important;position:static!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -110,12 +115,12 @@ th.th-vacant .sub-num{background:#854d0e;color:#fef08a}
     <span>📋 Shift Rota</span>
     <span id="syncPill" class="status-pill st-off">● Offline</span>
   </div>
-  <button class="user-btn" onclick="openLogin()">👤 <span id="userLabel">Login</span></button>
+  <button class="user-btn" onclick="openAccountModal()">👤 <span id="userLabel">Login</span></button>
 </header>
 
 <main id="app"></main>
 
-<nav class="nav">
+<nav class="nav" id="bottomNav" style="display:none">
   <button onclick="setTab('today')" id="nav-today" class="active"><span class="ico">📅</span>Today</button>
   <button onclick="setTab('register')" id="nav-register"><span class="ico">📖</span>Register</button>
   <button onclick="setTab('mera')" id="nav-mera"><span class="ico">🙋</span>Mera Rota</button>
@@ -127,6 +132,7 @@ th.th-vacant .sub-num{background:#854d0e;color:#fef08a}
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const DEFAULT_FIREBASE_CONFIG = {
@@ -141,37 +147,51 @@ const DEFAULT_FIREBASE_CONFIG = {
 
 const CYCLE_REF_DATE = '2026-12-01';
 const CYCLE_21 = ['A','A','A','A','A','A','OFF','C','C','C','C','C','C','OFF','B','B','B','B','B','B','OFF'];
+const CYCLE_LABELS = [
+  'A (Day 1)','A (Day 2)','A (Day 3)','A (Day 4)','A (Day 5)','A (Day 6)','OFF (after A)',
+  'C (Day 1)','C (Day 2)','C (Day 3)','C (Day 4)','C (Day 5)','C (Day 6)','OFF (after C)',
+  'B (Day 1)','B (Day 2)','B (Day 3)','B (Day 4)','B (Day 5)','B (Day 6)','OFF (after B)'
+];
 const AREAS = ['A-100','A-200','A-FB-1','BREAKER'];
 const SLOT_IDS = ['s1','s2','s3','s4','s5','s6','s7'];
 
 const DEFAULT_SLOTS = {
-  s1:{id:'s1',name:'Hemant',pin:'1234',cycleOffset:8,openingPoints:478,openingLeaves:30,openingYear:2026,isVacant:false},
-  s2:{id:'s2',name:'Amarpal',pin:'1234',cycleOffset:14,openingPoints:325,openingLeaves:40,openingYear:2026,isVacant:false},
-  s3:{id:'s3',name:'Ranjeet',pin:'1234',cycleOffset:20,openingPoints:689,openingLeaves:6,openingYear:2026,isVacant:false},
-  s4:{id:'s4',name:'VACANT',pin:'1234',cycleOffset:5,openingPoints:0,openingLeaves:0,openingYear:2026,isVacant:true},
-  s5:{id:'s5',name:'Anant',pin:'1234',cycleOffset:11,openingPoints:443,openingLeaves:34,openingYear:2026,isVacant:false},
-  s6:{id:'s6',name:'Sonu',pin:'1234',cycleOffset:17,openingPoints:777,openingLeaves:3,openingYear:2026,isVacant:false},
-  s7:{id:'s7',name:'Vijay',pin:'1234',cycleOffset:2,openingPoints:246,openingLeaves:47,openingYear:2026,isVacant:false}
+  s1:{id:'s1',name:'Hemant',cycleOffset:8,openingPoints:478,openingLeaves:30,openingYear:2026,isVacant:false},
+  s2:{id:'s2',name:'Amarpal',cycleOffset:14,openingPoints:325,openingLeaves:40,openingYear:2026,isVacant:false},
+  s3:{id:'s3',name:'Ranjeet',cycleOffset:20,openingPoints:689,openingLeaves:6,openingYear:2026,isVacant:false},
+  s4:{id:'s4',name:'VACANT',cycleOffset:5,openingPoints:0,openingLeaves:0,openingYear:2026,isVacant:true},
+  s5:{id:'s5',name:'Anant',cycleOffset:11,openingPoints:443,openingLeaves:34,openingYear:2026,isVacant:false},
+  s6:{id:'s6',name:'Sonu',cycleOffset:17,openingPoints:777,openingLeaves:3,openingYear:2026,isVacant:false},
+  s7:{id:'s7',name:'Vijay',cycleOffset:2,openingPoints:246,openingLeaves:47,openingYear:2026,isVacant:false}
 };
 
-let state = {
-  slots: JSON.parse(JSON.stringify(DEFAULT_SLOTS)),
-  meta: { masterId: 's7', editorIds: ['s1','s2'] },
-  days: {},
-  requests: {},
-  audit: {}
-};
+function freshState(){
+  return {
+    slots: JSON.parse(JSON.stringify(DEFAULT_SLOTS)),
+    meta: { masterId: 's7', editorIds: ['s1','s2'] },
+    days: {},
+    requests: {},
+    audit: {}
+  };
+}
 
+let state = freshState();
 let pendingOps = JSON.parse(localStorage.getItem('rota_pending_ops') || '[]');
-let savedUser = JSON.parse(localStorage.getItem('rota_user') || 'null');
+let savedUser = null;
 let fbConfig = JSON.parse(localStorage.getItem('rota_fb_config') || 'null') || DEFAULT_FIREBASE_CONFIG;
 
 let tab = 'today';
 let selDate = todayStr();
 let regMonth = selDate.slice(0,7);
 let db = null;
+let auth = null;
+let authReady = false;
+let dbListenerAttached = false;
 let isOnlineConnected = false;
 let fbStatusMsg = 'Connecting...';
+let loginErrorMsg = '';
+let loginBusy = false;
+let lastWaUpdateText = '';
 
 function esc(str){
   return String(str == null ? '' : str)
@@ -207,9 +227,26 @@ function isSunday(d){
 function getBaseShift(slotId, dateStr){
   const s = state.slots[slotId];
   if(!s) return 'OFF';
-  const diff = diffDays(dateStr, CYCLE_REF_DATE);
-  const idx = (((Number(s.cycleOffset)||0) + diff) % 21 + 21) % 21;
+  if(s.baseOverrides && s.baseOverrides[dateStr]){
+    return s.baseOverrides[dateStr];
+  }
+  let refDate = CYCLE_REF_DATE;
+  let refIdx = Number(s.cycleOffset) || 0;
+  if(s.checkpoints){
+    const cpDates = Object.keys(s.checkpoints).filter(d => d <= dateStr).sort();
+    if(cpDates.length > 0){
+      const latest = cpDates[cpDates.length - 1];
+      refDate = latest;
+      refIdx = Number(s.checkpoints[latest]) || 0;
+    }
+  }
+  const diff = diffDays(dateStr, refDate);
+  const idx = ((refIdx + diff) % 21 + 21) % 21;
   return CYCLE_21[idx];
+}
+function isBaseOverridden(slotId, dateStr){
+  const s = state.slots[slotId];
+  return !!(s && ((s.baseOverrides && s.baseOverrides[dateStr]) || (s.checkpoints && s.checkpoints[dateStr] !== undefined)));
 }
 function getDay(dateStr){
   return state.days[dateStr] || { isPH:false, entries:{}, areas:{} };
@@ -246,7 +283,7 @@ function getCellColorClass(slotId, dateStr){
   if(eff === 'C') return 'c-C' + vac;
   return 'c-OFF' + vac;
 }
-function calcStats(slotId, targetYear){
+function calcRawStats(slotId, targetYear){
   const s = state.slots[slotId];
   if(!s) return { points:0, leaves:0 };
   let points = Number(s.openingPoints)||0;
@@ -270,8 +307,19 @@ function calcStats(slotId, targetYear){
   }
   return { points, leaves };
 }
+function calcStats(slotId, targetYear){
+  const s = state.slots[slotId];
+  if(!s) return { points:0, leaves:0 };
+  const raw = calcRawStats(slotId, targetYear);
+  const ptsAdj = Number(s.pointsAdj) || 0;
+  const lvAdj = Number(s.leavesAdj?.[targetYear]) || 0;
+  return {
+    points: raw.points + ptsAdj,
+    leaves: raw.leaves + lvAdj
+  };
+}
 function isMaster(){
-  return savedUser && savedUser.slotId === (state.meta?.masterId || 's7');
+  return !!(savedUser && savedUser.slotId === (state.meta?.masterId || 's7'));
 }
 function canEdit(){
   if(!savedUser) return false;
@@ -279,6 +327,7 @@ function canEdit(){
   return (state.meta?.editorIds || []).includes(savedUser.slotId);
 }
 function saveLocal(){
+  if(!savedUser) return;
   localStorage.setItem('rota_state', JSON.stringify(state));
   localStorage.setItem('rota_pending_ops', JSON.stringify(pendingOps));
 }
@@ -303,7 +352,7 @@ function queueWrite(path, value){
   flushOps();
 }
 async function flushOps(){
-  if(!db || !isOnlineConnected || pendingOps.length === 0) return;
+  if(!db || !savedUser || !isOnlineConnected || pendingOps.length === 0) return;
   while(pendingOps.length > 0){
     const op = pendingOps[0];
     try{
@@ -312,17 +361,44 @@ async function flushOps(){
       saveLocal();
     }catch(err){
       fbStatusMsg = 'Write Error: ' + err.message;
-      break;
+      if(err.code === 'PERMISSION_DENIED' || /permission_denied/i.test(err.message)){
+        pendingOps.shift();
+        saveLocal();
+        alert('Permission denied: Aapko is action ka access nahi hai.');
+      } else {
+        break;
+      }
     }
   }
   updateSyncUI();
 }
-function addAudit(action){
+function addAudit(action, waSummary){
   const id = 'a' + Date.now() + Math.floor(Math.random()*100);
-  const by = savedUser ? state.slots[savedUser.slotId]?.name : 'Unknown';
+  const by = savedUser ? (state.slots[savedUser.slotId]?.name || savedUser.slotId) : 'Unknown';
   const entry = { id, by, action, ts: new Date().toLocaleString('en-IN') };
   state.audit[id] = entry;
   queueWrite(`audit/${id}`, entry);
+  if(waSummary){
+    lastWaUpdateText = `*ROTA UPDATE*\n${waSummary}\n_Updated by: ${by}_`;
+  }
+}
+function renderWaBanner(){
+  if(!lastWaUpdateText || !canEdit()) return '';
+  return `
+    <div class="wa-banner no-print">
+      <div style="font-size:12px"><b>✅ Change Saved!</b> Group ko WhatsApp par batayein?</div>
+      <div class="row">
+        <button class="btn btn-green btn-sm" onclick="shareLastChangeWa()">📲 WhatsApp Bhejein</button>
+        <button class="btn btn-sec btn-sm" onclick="lastWaUpdateText='';render()">✕</button>
+      </div>
+    </div>
+  `;
+}
+function shareLastChangeWa(){
+  if(!lastWaUpdateText) return;
+  window.open('https://wa.me/?text=' + encodeURIComponent(lastWaUpdateText), '_blank');
+  lastWaUpdateText = '';
+  render();
 }
 function updateSyncUI(){
   const pill = document.getElementById('syncPill');
@@ -335,48 +411,95 @@ function updateSyncUI(){
   }
   const u = savedUser ? state.slots[savedUser.slotId] : null;
   document.getElementById('userLabel').textContent = u ? `${u.name}${isMaster()?' ★':(canEdit()?' ✎':'')}` : 'Login';
+  const nav = document.getElementById('bottomNav');
+  if(nav) nav.style.display = savedUser ? 'grid' : 'none';
+}
+function attachDbListener(){
+  if(!db || dbListenerAttached) return;
+  dbListenerAttached = true;
+  db.ref('/').on('value', (snap)=>{
+    const val = snap.val();
+    if(val){
+      if(val.slots) state.slots = { ...DEFAULT_SLOTS, ...val.slots };
+      if(val.meta) state.meta = val.meta;
+      state.days = val.days || {};
+      state.requests = val.requests || {};
+      state.audit = val.audit || {};
+      saveLocal();
+      updateSyncUI();
+      render();
+    } else if(isMaster()){
+      db.ref('slots').set(state.slots);
+      db.ref('meta').set(state.meta);
+    }
+  }, (err)=>{
+    fbStatusMsg = 'DB Rule Error: ' + err.message;
+    if(tab === 'master') render();
+  });
+}
+function detachDbListener(){
+  if(db && dbListenerAttached){
+    db.ref('/').off('value');
+    dbListenerAttached = false;
+  }
+}
+function parseSlotFromEmail(email){
+  const m = String(email || '').trim().toLowerCase().match(/^(s[1-7])@rota300\.app$/);
+  return m ? m[1] : null;
 }
 function initFirebase(){
   if(typeof firebase === 'undefined'){
+    authReady = true;
     fbStatusMsg = 'Firebase SDK load nahi hua (Internet check karein)';
     updateSyncUI();
+    render();
     return;
   }
   if(!fbConfig){
+    authReady = true;
     fbStatusMsg = 'Firebase Config missing';
     updateSyncUI();
+    render();
     return;
   }
   try{
     if(!firebase.apps.length) firebase.initializeApp(fbConfig);
+    auth = firebase.auth();
     db = firebase.database();
+
     db.ref('.info/connected').on('value', (snap)=>{
       isOnlineConnected = !!snap.val();
       fbStatusMsg = isOnlineConnected ? 'Connected (ROTA 300)' : 'Offline / Disconnected from Firebase';
       updateSyncUI();
-      if(isOnlineConnected) flushOps();
-      if(tab === 'master') render();
+      if(isOnlineConnected && savedUser) flushOps();
+      if(savedUser && tab === 'master') render();
     });
-    db.ref('/').on('value', (snap)=>{
-      const val = snap.val();
-      if(val){
-        if(val.slots) state.slots = { ...DEFAULT_SLOTS, ...val.slots };
-        if(val.meta) state.meta = val.meta;
-        if(val.days) state.days = val.days;
-        if(val.requests) state.requests = val.requests;
-        if(val.audit) state.audit = val.audit;
-        saveLocal();
-        render();
+
+    auth.onAuthStateChanged((user)=>{
+      authReady = true;
+      if(user){
+        const slotId = parseSlotFromEmail(user.email);
+        if(!slotId){
+          loginErrorMsg = 'Yeh account ROTA 300 team mein nahi hai.';
+          auth.signOut();
+          return;
+        }
+        savedUser = { slotId, email: user.email };
+        loadLocal();
+        attachDbListener();
+        if(isOnlineConnected) flushOps();
       } else {
-        db.ref('slots').set(state.slots);
-        db.ref('meta').set(state.meta);
+        detachDbListener();
+        savedUser = null;
+        state = freshState();
       }
-    }, (err)=>{
-      fbStatusMsg = 'DB Rule Error: ' + err.message;
-      if(tab === 'master') render();
+      updateSyncUI();
+      render();
     });
   }catch(e){
+    authReady = true;
     fbStatusMsg = 'Init Error: ' + e.message;
+    render();
   }
 }
 
@@ -409,44 +532,122 @@ function closeModal(){
   document.getElementById('modalBg').classList.remove('open');
 }
 
-function openLogin(){
+function renderLoginGate(){
+  if(!authReady){
+    return `<div class="card login-box"><h2>⏳ Checking Login...</h2><p class="muted">Rota 300 se connect ho raha hai...</p></div>`;
+  }
   const opts = SLOT_IDS.map(id=>{
-    const s = state.slots[id];
-    return `<option value="${id}" ${savedUser?.slotId===id?'selected':''}>${esc(s.name)}${s.isVacant?' (VACANT)':''}</option>`;
+    const s = DEFAULT_SLOTS[id];
+    const roleTag = id==='s7' ? ' (Master)' : (s.isVacant ? ' (VACANT)' : '');
+    return `<option value="${id}">${id.toUpperCase()} — ${esc(s.name)}${roleTag} (${id}@rota300.app)</option>`;
   }).join('');
+  return `
+    <div class="card login-box">
+      <h2>🔐 Shift Rota Login</h2>
+      <p class="muted">Sirf ROTA 300 team members hi data dekh aur edit kar sakte hain.</p>
+      ${loginErrorMsg?`<div class="alert">${esc(loginErrorMsg)}</div>`:''}
+      <label>Apna Member Slot Chunein</label>
+      <select id="gateSlot">${opts}</select>
+      <label style="margin-top:10px">Password</label>
+      <input id="gatePass" type="password" placeholder="Firebase Password daalein" onkeydown="if(event.key==='Enter')doAuthLogin()">
+      <button class="btn" style="margin-top:12px;width:100%" onclick="doAuthLogin()" ${loginBusy?'disabled':''}>${loginBusy?'Logging in...':'Login Karein'}</button>
+      <div class="muted" style="margin-top:10px">Status: <b>${esc(fbStatusMsg)}</b></div>
+    </div>
+  `;
+}
+
+async function doAuthLogin(){
+  if(!auth){
+    alert('Firebase load nahi hua. Internet check karke page reload karein.');
+    return;
+  }
+  const slotId = document.getElementById('gateSlot').value;
+  const pass = document.getElementById('gatePass').value;
+  if(!pass){
+    loginErrorMsg = 'Password daalna zaroori hai.';
+    render();
+    return;
+  }
+  const email = `${slotId}@rota300.app`;
+  loginBusy = true;
+  loginErrorMsg = '';
+  render();
+  try{
+    await auth.signInWithEmailAndPassword(email, pass);
+    loginBusy = false;
+  }catch(err){
+    loginBusy = false;
+    loginErrorMsg = (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found')
+      ? 'Galat password ya is slot ka account nahi bana hai.'
+      : err.message;
+    render();
+  }
+}
+
+function openAccountModal(){
+  if(!savedUser) return;
+  const u = state.slots[savedUser.slotId];
   openModal(`
-    <h2>👤 Apna Naam Chunein & PIN Daalein</h2>
-    <label>Member</label>
-    <select id="loginSlot">${opts}</select>
-    <label style="margin-top:8px">4-Digit PIN (Default: 1234)</label>
-    <input id="loginPin" type="password" inputmode="numeric" placeholder="PIN">
+    <h2>👤 Account: ${esc(u?.name || savedUser.slotId)}</h2>
+    <div class="muted" style="margin-bottom:10px">
+      Email: <b>${esc(savedUser.email)}</b><br>
+      Role: <b>${isMaster()?'Master Operator ★':canEdit()?'Rota Editor ✎':'Viewer + Request Only'}</b>
+    </div>
+    <div class="card" style="background:#0f172a;padding:10px">
+      <h3>🔑 Apna Login Password Badlein</h3>
+      <label>Purana (Current) Password</label>
+      <input id="curPass" type="password" placeholder="Current password daalein">
+      <label style="margin-top:8px">Naya Password (min 6 characters)</label>
+      <input id="newPass1" type="password" placeholder="New password">
+      <label style="margin-top:8px">Naya Password Dobara</label>
+      <input id="newPass2" type="password" placeholder="Confirm new password">
+      <button class="btn btn-sm" style="margin-top:10px" onclick="changeMyPassword()">Update Password</button>
+    </div>
     <div class="row" style="margin-top:12px">
-      <button class="btn" onclick="doLogin()">Login</button>
-      ${savedUser?`<button class="btn btn-sec" onclick="doLogout()">Logout</button>`:''}
-      <button class="btn btn-sec" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-red" onclick="doLogout()">Logout</button>
+      <button class="btn btn-sec" onclick="closeModal()">Close</button>
     </div>
   `);
 }
-function doLogin(){
-  const id = document.getElementById('loginSlot').value;
-  const pin = document.getElementById('loginPin').value.trim();
-  const s = state.slots[id];
-  if(s.pin && pin !== String(s.pin)){
-    alert('Galat PIN!');
+
+async function changeMyPassword(){
+  const curP = document.getElementById('curPass').value;
+  const p1 = document.getElementById('newPass1').value;
+  const p2 = document.getElementById('newPass2').value;
+  if(!curP){
+    alert('Purana password daalna zaroori hai.');
     return;
   }
-  savedUser = { slotId: id };
-  localStorage.setItem('rota_user', JSON.stringify(savedUser));
-  closeModal();
-  updateSyncUI();
-  render();
+  if(!p1 || p1.length < 6){
+    alert('Naya password kam se kam 6 characters ka hona chahiye.');
+    return;
+  }
+  if(p1 !== p2){
+    alert('Naya password aur Confirm password match nahi kar rahe.');
+    return;
+  }
+  try{
+    const cred = firebase.auth.EmailAuthProvider.credential(savedUser.email, curP);
+    await auth.currentUser.reauthenticateWithCredential(cred);
+    await auth.currentUser.updatePassword(p1);
+    alert('Password successfully badal gaya!');
+    closeModal();
+  }catch(err){
+    alert(err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential'
+      ? 'Purana password galat hai!'
+      : 'Error: ' + err.message);
+  }
 }
-function doLogout(){
-  savedUser = null;
-  localStorage.removeItem('rota_user');
+
+async function doLogout(){
+  if(pendingOps.length > 0){
+    if(!confirm(`Abhi ${pendingOps.length} offline changes sync nahi hue hain. Phir bhi Logout karein?`)) return;
+  }
   closeModal();
-  updateSyncUI();
-  render();
+  localStorage.removeItem('rota_state');
+  localStorage.removeItem('rota_pending_ops');
+  pendingOps = [];
+  if(auth) await auth.signOut();
 }
 
 function renderToday(){
@@ -478,6 +679,7 @@ function renderToday(){
   }).filter(Boolean).join(' ');
 
   return `
+    ${renderWaBanner()}
     <div class="card">
       <div class="row between">
         <div class="row">
@@ -488,6 +690,7 @@ function renderToday(){
         <div class="row">
           ${day.isPH?'<span class="badge b-PH">PUBLIC HOLIDAY</span>':''}
           ${isMaster()?`<button class="btn btn-yellow btn-sm" onclick="togglePH('${selDate}', true)">${day.isPH?'Remove PH':'Mark PH'}</button>`:''}
+          ${canEdit()?`<button class="btn btn-sm" onclick="openBulkModal()">📅 Bulk Leave</button>`:''}
           <button class="btn btn-green btn-sm" onclick="shareWhatsApp('${selDate}')">📲 WhatsApp</button>
         </div>
       </div>
@@ -555,9 +758,10 @@ function renderRegister(){
   const headers = SLOT_IDS.map(id=>{
     const s = state.slots[id];
     const st = calcStats(id, yr);
-    return `<th class="${s.isVacant?'th-vacant':'th-name'}">
+    const clickAttr = isMaster() ? `onclick="openSlotEdit('${id}')"` : '';
+    return `<th class="th-name" ${clickAttr} title="${isMaster()?'Tap karke Points/Leaves/Settings badlein':''}">
       <div class="sub-num">${st.points} / ${st.leaves}</div>
-      <div>${esc(s.name)}</div>
+      <div>${esc(s.name)}${s.isVacant?'<span class="vac-tag">VAC</span>':''}</div>
     </th>`;
   }).join('');
 
@@ -571,8 +775,10 @@ function renderRegister(){
       const { main, ots, e } = formatCellText(id, ds);
       const otInfo = ots.map(o=>o.type).join(',');
       const colorCls = getCellColorClass(id, ds);
+      const ovrMark = isBaseOverridden(id, ds) ? `<span class="base-ovr-dot">★BASE</span>` : '';
       return `<td class="cell-click ${colorCls}" onclick="openEditCell('${id}','${ds}')">
         <div><b>${esc(main)}</b></div>
+        ${ovrMark}
         ${otInfo?`<div class="ot-txt">${esc(otInfo)}</div>`:''}
         ${e.noOt?`<div><span class="badge b-NOOT">NO OT</span></div>`:''}
         ${e.note?`<div class="note-dot" title="${esc(e.note)}">📝</div>`:''}
@@ -597,17 +803,20 @@ function renderRegister(){
   }
 
   return `
+    ${renderWaBanner()}
     <div class="card no-print">
       <div class="row between">
         <div class="row">
           <input type="month" value="${regMonth}" onchange="regMonth=this.value;render()" style="width:auto">
+          ${canEdit()?`<button class="btn btn-sm" onclick="openBulkModal()">📅 Bulk Leave / Shift</button>`:''}
+          ${isMaster()?`<button class="btn btn-yellow btn-sm" onclick="openBaseRangeModal()">⚡ Base Series Override</button>`:''}
         </div>
         <button class="btn btn-sec btn-sm" onclick="window.print()">🖨️ PDF / Print</button>
       </div>
-      <div class="row" style="margin-top:6px;gap:5px">
+      <div class="row" style="margin-top:8px;gap:5px">
         <span class="badge b-A">A</span><span class="badge b-B">B</span><span class="badge b-C">C</span>
         <span class="badge b-LV">LV</span><span class="badge b-OL">OL</span><span class="badge b-PH">VACANT / PH</span>
-        ${isMaster()?'<span class="muted">(Vijay: Date par tap karke PH set karein)</span>':''}
+        ${isMaster()?'<span class="muted">(Vijay: Date par tap = PH | Name par tap = Points/Leaves edit)</span>':''}
       </div>
     </div>
     <div class="table-wrap">
@@ -636,7 +845,7 @@ function togglePH(ds, skipConfirm){
   if(!state.days[ds]) state.days[ds] = { isPH:false, entries:{}, areas:{} };
   state.days[ds].isPH = next;
   queueWrite(`days/${ds}/isPH`, next);
-  addAudit(`${ds} PH = ${next}`);
+  addAudit(`${ds} PH = ${next}`, `${fmtDate(ds)} ko Public Holiday (PH) ${next?'SET':'REMOVE'} kiya gaya.`);
   render();
 }
 
@@ -647,6 +856,8 @@ function openEditCell(slotId, ds){
   const ots = Array.isArray(e.ots) ? e.ots : [];
   const editable = canEdit();
   const memberOpts = ['VOT','EOT',...SLOT_IDS.map(id=>state.slots[id].name).filter(n=>n!=='VACANT')];
+  const curBaseOvr = s.baseOverrides?.[ds] || '';
+  const curCp = s.checkpoints?.[ds] !== undefined ? String(s.checkpoints[ds]) : '';
 
   const otBlock = (idx, label) => {
     const cur = ots[idx] || { shift:'', type:'VOT' };
@@ -671,7 +882,7 @@ function openEditCell(slotId, ds){
 
   openModal(`
     <h2>${esc(s.name)} — ${fmtDate(ds)}</h2>
-    <div class="muted" style="margin-bottom:8px">Auto Base Shift: <b>${base}</b> ${getDay(ds).isPH?'| <span class="badge b-PH">PH</span>':''}</div>
+    <div class="muted" style="margin-bottom:8px">Current Base Shift: <b>${base}</b> ${curBaseOvr?'(Manual Base Override)':''} ${getDay(ds).isPH?'| <span class="badge b-PH">PH</span>':''}</div>
     <div class="grid2">
       <div>
         <label>Shift Change (→)</label>
@@ -699,14 +910,72 @@ function openEditCell(slotId, ds){
       <input id="edNote" value="${esc(e.note||'')}" ${editable?'':'disabled'} placeholder="Optional note...">
     </div>
     <div class="row" style="margin-top:12px">
-      ${editable?`<button class="btn" onclick="saveCell('${slotId}','${ds}')">Save</button>`:''}
-      ${editable?`<button class="btn btn-red" onclick="clearCell('${slotId}','${ds}')">Clear</button>`:''}
+      ${editable?`<button class="btn" onclick="saveCell('${slotId}','${ds}')">Save Entry</button>`:''}
+      ${editable?`<button class="btn btn-red" onclick="clearCell('${slotId}','${ds}')">Clear Entry</button>`:''}
       <button class="btn btn-sec" onclick="closeModal()">Close</button>
     </div>
+
+    ${isMaster()?`
+      <div class="master-box">
+        <h3 style="color:#facc15;margin-bottom:6px">⚡ Vijay Master: Base Shift / Series Break</h3>
+        <div class="grid2">
+          <div>
+            <label>1) Sirf Is Din ka Base/OFF Badlein</label>
+            <select id="vijayBaseOvr">
+              <option value="" ${curBaseOvr===''?'selected':''}>Auto Cycle</option>
+              ${['A','B','C','OFF'].map(sh=>`<option value="${sh}" ${curBaseOvr===sh?'selected':''}>Force Base: ${sh}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label>2) Is Date se Nayi 21-Day Series</label>
+            <select id="vijayCpIdx">
+              <option value="" ${curCp===''?'selected':''}>No Series Break Here</option>
+              ${CYCLE_LABELS.map((lb,idx)=>`<option value="${idx}" ${curCp===String(idx)?'selected':''}>${lb}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn btn-yellow btn-sm" onclick="saveVijayBaseControl('${slotId}','${ds}')">Save Base / Series</button>
+        </div>
+      </div>
+    `:''}
   `);
 }
 
+function saveVijayBaseControl(slotId, ds){
+  if(!isMaster()) return;
+  const s = state.slots[slotId];
+  const baseVal = document.getElementById('vijayBaseOvr').value;
+  const cpVal = document.getElementById('vijayCpIdx').value;
+
+  if(!s.baseOverrides) s.baseOverrides = {};
+  if(baseVal){
+    s.baseOverrides[ds] = baseVal;
+    queueWrite(`slots/${slotId}/baseOverrides/${ds}`, baseVal);
+  } else {
+    delete s.baseOverrides[ds];
+    queueWrite(`slots/${slotId}/baseOverrides/${ds}`, null);
+  }
+
+  if(!s.checkpoints) s.checkpoints = {};
+  if(cpVal !== ''){
+    s.checkpoints[ds] = Number(cpVal);
+    queueWrite(`slots/${slotId}/checkpoints/${ds}`, Number(cpVal));
+  } else {
+    delete s.checkpoints[ds];
+    queueWrite(`slots/${slotId}/checkpoints/${ds}`, null);
+  }
+
+  addAudit(
+    `Master Base/Series update for ${s.name} on ${ds}`,
+    `${fmtDate(ds)} se ${s.name} ka Base Shift/Series update kiya gaya (Base=${baseVal||'Auto'}${cpVal!==''?', Series='+CYCLE_LABELS[Number(cpVal)]:''}).`
+  );
+  closeModal();
+  render();
+}
+
 function saveCell(slotId, ds){
+  if(!canEdit()) return;
   const shiftTo = document.getElementById('edShiftTo').value;
   const leave = document.getElementById('edLeave').value;
   const noOt = document.getElementById('edNoOt').checked;
@@ -722,14 +991,168 @@ function saveCell(slotId, ds){
   if(!state.days[ds].entries) state.days[ds].entries = {};
   state.days[ds].entries[slotId] = entry;
   queueWrite(`days/${ds}/entries/${slotId}`, entry);
-  addAudit(`Edited ${state.slots[slotId].name} on ${ds}`);
+  const { main } = formatCellText(slotId, ds);
+  addAudit(
+    `Edited ${state.slots[slotId].name} on ${ds} (${main})`,
+    `${fmtDate(ds)} — *${state.slots[slotId].name}*: ${main}${noOt?' [NO OT]':''}${note?' ('+note+')':''}`
+  );
   closeModal();
   render();
 }
 function clearCell(slotId, ds){
+  if(!canEdit()) return;
   if(state.days[ds]?.entries) delete state.days[ds].entries[slotId];
   queueWrite(`days/${ds}/entries/${slotId}`, null);
-  addAudit(`Cleared ${state.slots[slotId].name} on ${ds}`);
+  addAudit(
+    `Cleared ${state.slots[slotId].name} on ${ds}`,
+    `${fmtDate(ds)} — *${state.slots[slotId].name}* ki entry clear karke Auto Shift kar di gayi.`
+  );
+  closeModal();
+  render();
+}
+
+function openBulkModal(){
+  if(!canEdit()) return;
+  const opts = SLOT_IDS.map(id=>`<option value="${id}">${esc(state.slots[id].name)}</option>`).join('');
+  openModal(`
+    <h2>📅 Bulk Leave / Multi-Day Entry</h2>
+    <p class="muted">Ek saath lagatar kai din ki Leave, NO OT ya Shift Change lagayein.</p>
+    <label>Member Chunein</label>
+    <select id="bkSlot">${opts}</select>
+    <div class="grid2" style="margin-top:8px">
+      <div><label>From Date</label><input type="date" id="bkFrom" value="${selDate}"></div>
+      <div><label>To Date</label><input type="date" id="bkTo" value="${addDays(selDate,4)}"></div>
+    </div>
+    <label style="margin-top:8px">Kya Lagana Hai?</label>
+    <select id="bkAction">
+      <option value="LV">LV (Normal Leave)</option>
+      <option value="OL">OL (Special Leave)</option>
+      <option value="NOOT">NO OT Flag</option>
+      <option value="SH_A">Shift Change → A</option>
+      <option value="SH_B">Shift Change → B</option>
+      <option value="SH_C">Shift Change → C</option>
+      <option value="SH_OFF">Shift Change → OFF</option>
+      <option value="CLEAR">Clear All Entries</option>
+    </select>
+    <label class="row" style="margin-top:8px"><input type="checkbox" id="bkSkipOff" checked style="width:auto"> Weekly OFF wale din chhod dein (Skip OFF)</label>
+    <label style="margin-top:8px">Note (Optional)</label>
+    <input id="bkNote" placeholder="e.g. Home leave / Medical">
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="applyBulkAction()">Apply to All Days</button>
+      <button class="btn btn-sec" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+
+function applyBulkAction(){
+  if(!canEdit()) return;
+  const slotId = document.getElementById('bkSlot').value;
+  const from = document.getElementById('bkFrom').value;
+  const to = document.getElementById('bkTo').value;
+  const act = document.getElementById('bkAction').value;
+  const skipOff = document.getElementById('bkSkipOff').checked;
+  const note = document.getElementById('bkNote').value.trim();
+
+  if(!from || !to || from > to){
+    alert('From Date, To Date se chhoti ya barabar honi chahiye.');
+    return;
+  }
+  const totalDays = diffDays(to, from) + 1;
+  if(totalDays > 90){
+    alert('Ek baar mein maximum 90 din hi select kar sakte hain.');
+    return;
+  }
+
+  let count = 0;
+  for(let i=0; i<totalDays; i++){
+    const ds = addDays(from, i);
+    if(skipOff && act !== 'CLEAR' && getBaseShift(slotId, ds) === 'OFF') continue;
+
+    if(!state.days[ds]) state.days[ds] = { isPH:false, entries:{}, areas:{} };
+    if(!state.days[ds].entries) state.days[ds].entries = {};
+
+    if(act === 'CLEAR'){
+      delete state.days[ds].entries[slotId];
+      queueWrite(`days/${ds}/entries/${slotId}`, null);
+    } else {
+      const cur = JSON.parse(JSON.stringify(state.days[ds].entries[slotId] || { shiftTo:'', leave:'', noOt:false, note:'', ots:[] }));
+      if(act === 'LV' || act === 'OL') cur.leave = act;
+      else if(act === 'NOOT') cur.noOt = true;
+      else if(act.startsWith('SH_')) cur.shiftTo = act.slice(3);
+      if(note) cur.note = note;
+      state.days[ds].entries[slotId] = cur;
+      queueWrite(`days/${ds}/entries/${slotId}`, cur);
+    }
+    count++;
+  }
+
+  const name = state.slots[slotId].name;
+  addAudit(
+    `Bulk ${act} for ${name} (${from} to ${to}, ${count} days)`,
+    `*${name}*: ${fmtDate(from)} se ${fmtDate(to)} tak (${count} din) -> *${act}*${note?' ('+note+')':''}`
+  );
+  closeModal();
+  render();
+}
+
+function openBaseRangeModal(){
+  if(!isMaster()) return;
+  const opts = SLOT_IDS.map(id=>`<option value="${id}">${esc(state.slots[id].name)}</option>`).join('');
+  openModal(`
+    <h2>⚡ Base Shift / Series Override (Vijay)</h2>
+    <p class="muted">Natural series ko break karke kisi bhi member ka Base Shift ya OFF apni marzi se set karein.</p>
+    <label>Member Chunein</label>
+    <select id="brSlot">${opts}</select>
+    <div class="grid2" style="margin-top:8px">
+      <div><label>From Date</label><input type="date" id="brFrom" value="${selDate}"></div>
+      <div><label>To Date</label><input type="date" id="brTo" value="${selDate}"></div>
+    </div>
+    <label style="margin-top:8px">Base Shift / OFF Set Karein</label>
+    <select id="brShift">
+      <option value="A">Force Base Shift: A</option>
+      <option value="B">Force Base Shift: B</option>
+      <option value="C">Force Base Shift: C</option>
+      <option value="OFF">Force Base: OFF</option>
+      <option value="RESET">Reset to Auto 21-Day Cycle</option>
+    </select>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-yellow" onclick="applyBaseRange()">Save Base Override</button>
+      <button class="btn btn-sec" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+
+function applyBaseRange(){
+  if(!isMaster()) return;
+  const slotId = document.getElementById('brSlot').value;
+  const from = document.getElementById('brFrom').value;
+  const to = document.getElementById('brTo').value;
+  const sh = document.getElementById('brShift').value;
+  if(!from || !to || from > to){
+    alert('Valid date range chunein.');
+    return;
+  }
+  const totalDays = diffDays(to, from) + 1;
+  if(totalDays > 90){
+    alert('Max 90 days allowed at once.');
+    return;
+  }
+  const s = state.slots[slotId];
+  if(!s.baseOverrides) s.baseOverrides = {};
+  for(let i=0; i<totalDays; i++){
+    const ds = addDays(from, i);
+    if(sh === 'RESET'){
+      delete s.baseOverrides[ds];
+      queueWrite(`slots/${slotId}/baseOverrides/${ds}`, null);
+    } else {
+      s.baseOverrides[ds] = sh;
+      queueWrite(`slots/${slotId}/baseOverrides/${ds}`, sh);
+    }
+  }
+  addAudit(
+    `Base Override ${sh} for ${s.name} (${from} to ${to})`,
+    `*${s.name}* ka Base Shift ${fmtDate(from)} se ${fmtDate(to)} tak *${sh}* set kiya gaya.`
+  );
   closeModal();
   render();
 }
@@ -755,6 +1178,7 @@ function openEditAreas(ds){
   `);
 }
 function saveAreas(ds){
+  if(!canEdit()) return;
   const obj = {};
   AREAS.forEach(a=>{
     const i = document.getElementById('in_'+a).value.trim();
@@ -764,15 +1188,12 @@ function saveAreas(ds){
   if(!state.days[ds]) state.days[ds] = { isPH:false, entries:{}, areas:{} };
   state.days[ds].areas = obj;
   queueWrite(`days/${ds}/areas`, obj);
-  addAudit(`Updated Areas on ${ds}`);
+  addAudit(`Updated Areas on ${ds}`, `${fmtDate(ds)} ka Area Movement update kiya gaya.`);
   closeModal();
   render();
 }
 
 function renderMera(){
-  if(!savedUser){
-    return `<div class="card"><h2>🙋 Mera Rota</h2><p class="muted">Apna personal rota, passbook aur leave request bhejne ke liye upar <b>Login</b> button se apna naam chunein.</p><button class="btn" onclick="openLogin()">Login Karein</button></div>`;
-  }
   const id = savedUser.slotId;
   const s = state.slots[id];
   const yr = Number(todayStr().slice(0,4));
@@ -793,7 +1214,10 @@ function renderMera(){
 
   return `
     <div class="card">
-      <h2>🙋 ${esc(s.name)} — Passbook (${yr})</h2>
+      <div class="row between" style="margin-bottom:8px">
+        <h2 style="margin:0">🙋 ${esc(s.name)} — Passbook (${yr})</h2>
+        <button class="btn btn-sec btn-sm" onclick="openAccountModal()">🔑 Password Badlein</button>
+      </div>
       <div class="grid2">
         <div class="card" style="margin:0;background:#0f172a"><h3>OT Points</h3><div style="font-size:22px;font-weight:800;color:var(--accent)">${st.points}</div></div>
         <div class="card" style="margin:0;background:#0f172a"><h3>Leaves (${yr})</h3><div style="font-size:22px;font-weight:800;color:var(--amber)">${st.leaves}</div></div>
@@ -851,20 +1275,30 @@ function renderMaster(){
   const pendingReqs = Object.values(state.requests || {}).filter(r=>r.status==='Pending');
   const audits = Object.values(state.audit || {}).reverse().slice(0,20);
   const editors = state.meta?.editorIds || [];
+  const yr = Number(todayStr().slice(0,4));
 
   return `
+    ${renderWaBanner()}
     <div class="card">
-      <h2>🔐 Account & Role</h2>
+      <h2>🔐 Account & Password</h2>
       <div class="row between">
         <div>
-          Logged in: <b>${savedUser?esc(state.slots[savedUser.slotId]?.name):'Viewer (Guest)'}</b>
+          Logged in: <b>${esc(state.slots[savedUser.slotId]?.name || savedUser.slotId)}</b>
           <div class="muted">${isMaster()?'Master Operator (Full Access)':canEdit()?'Rota Editor (Edit + Approve)':'View + Request Only'}</div>
         </div>
-        <button class="btn btn-sm" onclick="openLogin()">Switch / Login</button>
+        <button class="btn btn-sm" onclick="openAccountModal()">🔑 Change Password / Logout</button>
       </div>
     </div>
 
     ${canEdit()?`
+      <div class="card">
+        <h2>🛠️ Quick Tools</h2>
+        <div class="row">
+          <button class="btn btn-sm" onclick="openBulkModal()">📅 Bulk Leave / Multi-Day Entry</button>
+          ${isMaster()?`<button class="btn btn-yellow btn-sm" onclick="openBaseRangeModal()">⚡ Base Series Override</button>`:''}
+        </div>
+      </div>
+
       <div class="card">
         <h2>🔔 Pending Requests (${pendingReqs.length})</h2>
         ${pendingReqs.length ? pendingReqs.map(r=>`
@@ -895,11 +1329,12 @@ function renderMaster(){
       </div>
 
       <div class="card">
-        <h2>👥 7 Slots Settings (Name, PIN, Balance, VACANT)</h2>
+        <h2>👥 7 Slots (Direct Points, Leaves, Series, VACANT)</h2>
         ${SLOT_IDS.map(id=>{
           const s = state.slots[id];
+          const st = calcStats(id, yr);
           return `<div class="row between" style="padding:6px 0;border-top:1px solid var(--border)">
-            <div><b>${esc(s.name)}</b> ${s.isVacant?'<span class="badge b-PH">VACANT</span>':''} <span class="muted">(Pts:${s.openingPoints}, L:${s.openingLeaves})</span></div>
+            <div><b>${esc(s.name)}</b> ${s.isVacant?'<span class="badge b-PH">VACANT</span>':''} <span class="muted">(Pts: <b>${st.points}</b>, L-${yr}: <b>${st.leaves}</b>)</span></div>
             <button class="btn btn-sec btn-sm" onclick="openSlotEdit('${id}')">Edit Slot</button>
           </div>`;
         }).join('')}
@@ -923,6 +1358,7 @@ function renderMaster(){
 }
 
 function decideReq(reqId, status){
+  if(!canEdit()) return;
   const r = state.requests[reqId];
   if(!r) return;
   r.status = status;
@@ -936,11 +1372,15 @@ function decideReq(reqId, status){
     state.days[r.date].entries[r.slotId] = cur;
     queueWrite(`days/${r.date}/entries/${r.slotId}`, cur);
   }
-  addAudit(`${status} ${r.name} ${r.type} (${r.date})`);
+  addAudit(
+    `${status} ${r.name} ${r.type} (${r.date})`,
+    `*${r.name}* ki ${r.type} request (${fmtDate(r.date)}) *${status}* ki gayi.`
+  );
   render();
 }
 
 function saveEditors(){
+  if(!isMaster()) return;
   const e1 = document.getElementById('edPick0').value;
   const e2 = document.getElementById('edPick1').value;
   state.meta.editorIds = [e1, e2];
@@ -950,35 +1390,90 @@ function saveEditors(){
 }
 
 function openSlotEdit(id){
+  if(!isMaster()) return;
   const s = state.slots[id];
+  const yr = Number(regMonth.slice(0,4)) || Number(todayStr().slice(0,4));
+  const st = calcStats(id, yr);
+  const cpEntries = Object.entries(s.checkpoints || {}).sort();
+  const ovrCount = Object.keys(s.baseOverrides || {}).length;
+
   openModal(`
-    <h2>Edit Slot ${id.toUpperCase()}</h2>
+    <h2>Edit Slot ${id.toUpperCase()} (${esc(s.name)})</h2>
     <label>Name</label><input id="slName" value="${esc(s.name)}">
-    <div class="grid2" style="margin-top:8px">
-      <div><label>PIN</label><input id="slPin" value="${esc(s.pin)}"></div>
-      <div><label>Cycle Offset (0-20)</label><input id="slOff" type="number" value="${s.cycleOffset}"></div>
+
+    <div class="master-box">
+      <h3 style="color:#5eead4">📊 Direct Points & Leaves Set Karein (Bina Formula)</h3>
+      <div class="grid2">
+        <div><label>Current Total Points</label><input id="slDirectPts" type="number" value="${st.points}"></div>
+        <div><label>Current Leaves (${yr})</label><input id="slDirectLvs" type="number" value="${st.leaves}"></div>
+      </div>
+      <div class="muted" style="margin-top:4px">Jo number yahan daalenge, seedha wahi set ho jayega.</div>
     </div>
+
     <div class="grid2" style="margin-top:8px">
-      <div><label>Opening Points</label><input id="slPts" type="number" value="${s.openingPoints}"></div>
-      <div><label>Opening Leaves</label><input id="slLvs" type="number" value="${s.openingLeaves}"></div>
+      <div><label>Base Cycle Offset (0-20)</label><input id="slOff" type="number" value="${s.cycleOffset}"></div>
+      <div style="display:flex;align-items:flex-end;padding-bottom:6px">
+        <label class="row"><input type="checkbox" id="slVac" ${s.isVacant?'checked':''} style="width:auto"> VACANT Slot</label>
+      </div>
     </div>
-    <label class="row" style="margin-top:8px"><input type="checkbox" id="slVac" ${s.isVacant?'checked':''} style="width:auto"> VACANT Slot</label>
+
+    ${cpEntries.length || ovrCount ? `
+      <div class="card" style="background:#0f172a;padding:8px;margin-top:10px">
+        <h3>⚡ Active Series Breaks / Overrides</h3>
+        ${cpEntries.map(([d,idx])=>`
+          <div class="row between" style="padding:3px 0">
+            <span class="muted">${d} se → ${CYCLE_LABELS[idx]||idx}</span>
+            <button class="btn btn-red btn-sm" onclick="removeCheckpoint('${id}','${d}')">Remove</button>
+          </div>
+        `).join('')}
+        ${ovrCount?`<div class="row between" style="margin-top:4px"><span class="muted">${ovrCount} single-day base overrides active</span><button class="btn btn-red btn-sm" onclick="clearAllBaseOverrides('${id}')">Clear All</button></div>`:''}
+      </div>
+    `:''}
+
     <div class="row" style="margin-top:12px">
-      <button class="btn" onclick="saveSlot('${id}')">Save</button>
+      <button class="btn" onclick="saveSlot('${id}', ${yr})">Save</button>
       <button class="btn btn-sec" onclick="closeModal()">Cancel</button>
     </div>
   `);
 }
-function saveSlot(id){
+
+function removeCheckpoint(id, d){
+  if(!isMaster()) return;
+  if(state.slots[id]?.checkpoints) delete state.slots[id].checkpoints[d];
+  queueWrite(`slots/${id}/checkpoints/${d}`, null);
+  addAudit(`Removed series break for ${state.slots[id].name} on ${d}`);
+  openSlotEdit(id);
+}
+function clearAllBaseOverrides(id){
+  if(!isMaster()) return;
+  if(!confirm('Saare manual base overrides hatayein?')) return;
+  state.slots[id].baseOverrides = {};
+  queueWrite(`slots/${id}/baseOverrides`, null);
+  addAudit(`Cleared base overrides for ${state.slots[id].name}`);
+  openSlotEdit(id);
+}
+
+function saveSlot(id, yr){
+  if(!isMaster()) return;
   const s = state.slots[id];
   s.name = document.getElementById('slName').value.trim() || 'VACANT';
-  s.pin = document.getElementById('slPin').value.trim() || '1234';
   s.cycleOffset = Number(document.getElementById('slOff').value)||0;
-  s.openingPoints = Number(document.getElementById('slPts').value)||0;
-  s.openingLeaves = Number(document.getElementById('slLvs').value)||0;
   s.isVacant = document.getElementById('slVac').checked;
-  queueWrite(`slots/${id}`, s);
-  addAudit(`Updated slot ${s.name}`);
+
+  const targetPts = Number(document.getElementById('slDirectPts').value);
+  const targetLvs = Number(document.getElementById('slDirectLvs').value);
+  const raw = calcRawStats(id, yr);
+  if(!Number.isNaN(targetPts)) s.pointsAdj = targetPts - raw.points;
+  if(!Number.isNaN(targetLvs)){
+    if(!s.leavesAdj || typeof s.leavesAdj !== 'object') s.leavesAdj = {};
+    s.leavesAdj[yr] = targetLvs - raw.leaves;
+  }
+
+  queueWrite(`slots/${id}`, JSON.parse(JSON.stringify(s)));
+  addAudit(
+    `Updated ${s.name}: Pts=${targetPts}, L-${yr}=${targetLvs}`,
+    `*${s.name}* ka Points (*${targetPts}*) aur Leaves (*${targetLvs}*) update kiya gaya.`
+  );
   closeModal();
   render();
 }
@@ -1006,6 +1501,10 @@ function saveFbConfig(){
 
 function render(){
   const app = document.getElementById('app');
+  if(!savedUser){
+    app.innerHTML = renderLoginGate();
+    return;
+  }
   if(tab==='today') app.innerHTML = renderToday();
   else if(tab==='register') app.innerHTML = renderRegister();
   else if(tab==='mera') app.innerHTML = renderMera();
@@ -1016,7 +1515,6 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 window.addEventListener('online', ()=>flushOps());
-loadLocal();
 updateSyncUI();
 initFirebase();
 render();
