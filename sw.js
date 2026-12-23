@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shift-rota-v6';
+const CACHE_NAME = 'shift-rota-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -12,39 +12,40 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(ASSETS.map((url) => cache.add(url)))
-    )
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
+  const url = e.request.url;
   if (
-    req.url.includes('firebaseio.com') ||
-    req.url.includes('firebasedatabase.app') ||
-    req.url.includes('googleapis.com')
-  ) return;
+    url.includes('firebaseio.com') ||
+    url.includes('firebasedatabase.app') ||
+    url.includes('googleapis.com')
+  ) {
+    return;
+  }
   e.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.status === 200) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+    caches.match(e.request).then((cached) => {
+      return (
+        cached ||
+        fetch(e.request).then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+          return res;
+        })
+      );
+    }).catch(() => caches.match('./index.html'))
   );
 });
