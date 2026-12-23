@@ -37,13 +37,11 @@ input,select,textarea{background:#0f172a;color:var(--text);border:1px solid var(
 label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .badge{display:inline-block;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:700}
-.b-A{background:#0284c7;color:#ffffff}
-.b-B{background:#d97706;color:#ffffff}
-.b-C{background:#7c3aed;color:#ffffff}
-.b-OFF{background:#475569;color:#ffffff}
+.b-A,.b-B,.b-C,.b-OFF{background:#334155;color:#f8fafc;border:1px solid #475569}
 .b-LV{background:#dc2626;color:#ffffff}
 .b-OL{background:#16a34a;color:#ffffff}
 .b-PH{background:#facc15;color:#111827}
+.b-TODAY{background:#0284c7;color:#ffffff;border:1px solid #7dd3fc}
 .b-NOOT{background:#ef4444;color:#fff;font-size:9px;padding:1px 4px}
 .alert{background:#7f1d1d99;border:1px solid var(--red);color:#fecaca;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .alert-over{background:#78350f99;border:1px solid var(--amber);color:#fef3c7}
@@ -54,25 +52,22 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
 .nav button.active{color:var(--accent)}
 .nav span.ico{font-size:17px}
 .nav-badge{position:absolute;top:4px;right:16%;background:var(--red);color:#fff;font-size:10px;font-weight:800;border-radius:99px;padding:1px 5px;min-width:16px}
-/* Bigger Register Table & Bright Mint-Aqua Top Name Line */
+/* Register Table & Bright Mint-Aqua Top Name Line */
 .table-wrap{overflow:auto;max-height:74vh;border:2px solid #5eead4;border-radius:12px;background:#0f172a}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:1160px}
 th,td{border-right:1px solid #334155;border-bottom:1px solid #334155;padding:10px 8px;text-align:center;vertical-align:middle;min-width:90px}
 td{height:58px}
 thead th{position:sticky;top:0;z-index:6;background:#5eead4!important;color:#0f172a!important;border-right:1px solid #0f766e!important;border-bottom:3px solid #0d9488!important;font-size:14px;font-weight:800;padding:11px 8px}
-th.th-date{left:0;z-index:12;border-right:2px solid #0f766e!important;min-width:118px}
+th.th-date{left:0;z-index:12;border-right:2px solid #0f766e!important;min-width:128px}
 th.th-name{cursor:pointer}
 th.th-name:hover{filter:brightness(0.95)}
-td.col-date{position:sticky;left:0;z-index:4;background:#164e63;color:#ecfeff;white-space:nowrap;border-right:2px solid #7dd3fc;cursor:pointer;font-size:13px;min-width:118px}
+td.col-date{position:sticky;left:0;z-index:4;background:#164e63;color:#ecfeff;white-space:nowrap;border-right:2px solid #7dd3fc;cursor:pointer;font-size:13px;min-width:128px}
 td.col-sun{background:#9d174d;color:#fce7f3}
 td.cell-click{cursor:pointer}
 td.cell-click:hover{filter:brightness(1.12)}
-/* Shift & Leave Cell Colours */
-td.c-A{background:#0369a1;color:#e0f2fe}
-td.c-B{background:#b45309;color:#fef3c7}
-td.c-C{background:#6d28d9;color:#ede9fe}
-td.c-OFF{background:#334155;color:#cbd5e1}
-td.c-OFFDUTY{background:#0f766e;color:#ccfbf1}
+/* Neutral Shifts (Shift Colours Removed), LV Red, OL Green, Areas Indigo */
+td.c-A,td.c-B,td.c-C,td.c-OFFDUTY{background:#1e293b;color:#f8fafc}
+td.c-OFF{background:#0f172a;color:#94a3b8}
 td.c-LV{background:#dc2626!important;color:#ffffff!important;font-weight:800}
 td.c-OL{background:#16a34a!important;color:#ffffff!important;font-weight:800}
 td.c-AREA{background:#312e81;color:#e0e7ff;min-width:110px}
@@ -82,7 +77,11 @@ td.col-vacant .ot-txt{color:#14532d!important}
 tr.ph-row td{background:#fde047!important;color:#111827!important;font-weight:800;border-bottom:1px solid #ca8a04}
 tr.ph-row td .ot-txt,tr.ph-row td .ar-in,tr.ph-row td .ar-out{color:#14532d!important}
 tr.ph-row td .ph-pill{background:#854d0e;color:#fef08a;padding:1px 5px;border-radius:4px;font-size:10px}
-tr.today-row td{border-top:2px solid #38bdf8;border-bottom:2px solid #38bdf8}
+/* Distinct TODAY Highlight Row */
+tr.today-row td{background:#0c4a6e;color:#f0f9ff;border-top:3px solid #38bdf8!important;border-bottom:3px solid #38bdf8!important}
+tr.today-row td.col-date{background:#0284c7!important;color:#ffffff!important;border-right:3px solid #7dd3fc!important}
+tr.today-row td.c-AREA{background:#1e40af;color:#e0e7ff}
+.today-pill{background:#ffffff;color:#0369a1;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:800;margin-left:3px}
 td.dim-cell{opacity:.25}
 .sum-table{min-width:680px;font-size:12px}
 .sum-table th{background:#1e293b!important;color:#5eead4!important;border-bottom:2px solid #334155!important;padding:8px 6px;font-size:12px;position:static}
@@ -243,6 +242,12 @@ function fmtFullDate(d){
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const dt = new Date(Date.UTC(Number(y),Number(m)-1,Number(day)));
   return `${day} ${months[Number(m)-1]} ${y} (${names[dt.getUTCDay()]})`;
+}
+function fmtReqRange(r){
+  if(r.toDate && r.toDate !== r.date){
+    return `${fmtDate(r.date)} → ${fmtDate(r.toDate)}`;
+  }
+  return fmtDate(r.date);
 }
 function fmtMonthName(ym){
   const [y,m] = ym.split('-').map(Number);
@@ -946,7 +951,7 @@ function renderToday(){
         </div>
         <div class="row">
           ${day.isPH?'<span class="badge b-PH">PUBLIC HOLIDAY</span>':''}
-          ${festsToday.map(f=>`<span class="badge b-C">🎉 ${esc(f.name)}</span>`).join('')}
+          ${festsToday.map(f=>`<span class="badge b-OFF">🎉 ${esc(f.name)}</span>`).join('')}
           ${isMaster()?`<button class="btn btn-yellow btn-sm" onclick="togglePH('${selDate}', true)">${day.isPH?'Remove PH':'Mark PH'}</button>`:''}
           ${canEdit()?`<button class="btn btn-sm" onclick="openBulkModal()">📅 Bulk Leave</button>`:''}
           ${canEdit()?`<button class="btn btn-sec btn-sm" onclick="openSwapModal()">🔄 Swap</button>`:''}
@@ -1019,7 +1024,6 @@ function shareWhatsApp(dateStr){
   if(areaLines.length) txt += `\n\n*Areas:*\n` + areaLines.join('\n');
   window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
 }
-// HD PNG Share / Download Helper
 function shareOrDownloadPng(canvas, fileName, titleText){
   canvas.toBlob(async (blob)=>{
     if(!blob){
@@ -1053,7 +1057,6 @@ function drawRoundRect(ctx, x, y, w, h, r){
   ctx.arcTo(x, y, x+w, y, r);
   ctx.closePath();
 }
-// Feature #3A: HD Daily Duty PNG Card
 function shareDayPhoto(dateStr){
   const day = getDay(dateStr);
   const groups = { A:[], B:[], C:[], OFF:[], LEAVE:[] };
@@ -1083,16 +1086,15 @@ function shareDayPhoto(dateStr){
   const notice = (state.meta?.notice || '').trim();
   const festsToday = Object.values(state.festivals || {}).filter(f => f.date === dateStr).map(f=>f.name);
 
-  // Measure height dynamically
   const W = 1080;
   let totalH = 150;
   if(notice) totalH += 78;
   const boxes = [
-    { key:'A', title:'SHIFT A  (06:00 - 14:00)', bg:'#0369a1', hdr:'#38bdf8', items:groups.A },
-    { key:'B', title:'SHIFT B  (14:00 - 22:00)', bg:'#b45309', hdr:'#fbbf24', items:groups.B },
-    { key:'C', title:'SHIFT C  (22:00 - 06:00)', bg:'#6d28d9', hdr:'#c084fc', items:groups.C },
-    { key:'OFF', title:'WEEKLY OFF', bg:'#334155', hdr:'#94a3b8', items:groups.OFF },
-    { key:'LEAVE', title:'LEAVE (LV / OL)', bg:'#991b1b', hdr:'#fca5a5', items:groups.LEAVE }
+    { key:'A', title:'SHIFT A  (06:00 - 14:00)', bg:'#334155', items:groups.A },
+    { key:'B', title:'SHIFT B  (14:00 - 22:00)', bg:'#334155', items:groups.B },
+    { key:'C', title:'SHIFT C  (22:00 - 06:00)', bg:'#334155', items:groups.C },
+    { key:'OFF', title:'WEEKLY OFF', bg:'#334155', items:groups.OFF },
+    { key:'LEAVE', title:'LEAVE (LV / OL)', bg:'#991b1b', items:groups.LEAVE }
   ];
   boxes.forEach(b=>{
     const lines = Math.max(1, b.items.length);
@@ -1109,7 +1111,6 @@ function shareDayPhoto(dateStr){
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, W, totalH);
 
-  // Top Header
   ctx.fillStyle = day.isPH ? '#fde047' : '#5eead4';
   drawRoundRect(ctx, 28, 24, W-56, 98, 16);
   ctx.fill();
@@ -1170,7 +1171,6 @@ function shareDayPhoto(dateStr){
     y += b.h + 16;
   });
 
-  // Areas Box
   ctx.fillStyle = '#312e81';
   drawRoundRect(ctx, 28, y, W-56, areaBoxH, 14);
   ctx.fill();
@@ -1197,19 +1197,19 @@ function shareDayPhoto(dateStr){
 
   shareOrDownloadPng(canvas, `Shift-Rota-${dateStr}.png`, `Shift Rota - ${fmtFullDate(dateStr)}`);
 }
-// Feature #3B: Full-Month Colorful Register PNG Photo
 function shareMonthPhoto(){
   const [yr, mo] = regMonth.split('-').map(Number);
   const daysInMonth = new Date(yr, mo, 0).getDate();
   const monthLabel = fmtMonthName(regMonth);
+  const today = todayStr();
 
-  const colW = [165, 134,134,134,134,134,134,134, 155,155,155,155];
+  const colW = [180, 134,134,134,134,134,134,134, 155,155,155,155];
   const padX = 24;
-  const W = padX*2 + colW.reduce((a,b)=>a+b, 0);
+  const tableW = colW.reduce((a,b)=>a+b, 0);
+  const W = padX*2 + tableW;
   const titleH = 92;
   const headH = 66;
 
-  // Build rows & calculate dynamic row height
   const rowData = [];
   let tableH = 0;
   for(let d=1; d<=daysInMonth; d++){
@@ -1241,7 +1241,7 @@ function shareMonthPhoto(){
     });
     const rh = Math.max(52, 18 + maxLines * 19);
     tableH += rh;
-    rowData.push({ ds, day, isSun:isSunday(ds), rh, slotCells, areaCells });
+    rowData.push({ ds, day, isSun:isSunday(ds), isToday:ds===today, rh, slotCells, areaCells });
   }
 
   const summary = getMonthlySummary(regMonth);
@@ -1257,15 +1257,13 @@ function shareMonthPhoto(){
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, W, totalH);
 
-  // Title bar
   ctx.fillStyle = '#f8fafc';
   ctx.font = 'bold 34px system-ui, sans-serif';
   ctx.fillText(`SHIFT ROTA REGISTER — ${monthLabel.toUpperCase()}`, padX, 48);
   ctx.fillStyle = '#94a3b8';
   ctx.font = 'bold 19px system-ui, sans-serif';
-  ctx.fillText(`A: 06-14  |  B: 14-22  |  C: 22-06  |  Yellow: PH / VACANT  |  Red: LV  |  Green: OL  |  Generated: ${new Date().toLocaleDateString('en-IN')}`, padX, 78);
+  ctx.fillText(`TODAY: Blue Highlight  |  Yellow: PH / VACANT  |  Red: LV  |  Green: OL  |  Generated: ${new Date().toLocaleDateString('en-IN')}`, padX, 78);
 
-  // Table Header (Mint-Aqua #5eead4)
   let y = titleH;
   let x = padX;
   const drawCellBg = (cx, cy, cw, ch, bg, border='#334155') => {
@@ -1282,7 +1280,6 @@ function shareMonthPhoto(){
     return s + '…';
   };
 
-  // Header Cells
   drawCellBg(x, y, colW[0], headH, '#5eead4', '#0f766e');
   ctx.fillStyle = '#0f172a';
   ctx.textAlign = 'center';
@@ -1313,31 +1310,27 @@ function shareMonthPhoto(){
   });
   y += headH;
 
-  // Body Rows
   rowData.forEach(r=>{
     let cx = padX;
     const isPH = !!r.day.isPH;
-    // Date Cell
-    const dateBg = isPH ? '#fde047' : (r.isSun ? '#9d174d' : '#164e63');
+    const dateBg = isPH ? '#fde047' : (r.isToday ? '#0284c7' : (r.isSun ? '#9d174d' : '#164e63'));
     const dateFg = isPH ? '#111827' : '#ffffff';
     drawCellBg(cx, y, colW[0], r.rh, dateBg, isPH ? '#ca8a04' : '#334155');
     ctx.fillStyle = dateFg;
-    ctx.font = 'bold 19px system-ui, sans-serif';
-    ctx.fillText(fmtDate(r.ds) + (isPH ? ' [PH]' : ''), cx + colW[0]/2, y + r.rh/2 + 6);
+    ctx.font = 'bold 18px system-ui, sans-serif';
+    const dLabel = fmtDate(r.ds) + (r.isToday ? ' ★TODAY' : '') + (isPH ? ' [PH]' : '');
+    ctx.fillText(clipText(dLabel, colW[0]-8), cx + colW[0]/2, y + r.rh/2 + 6);
     cx += colW[0];
 
-    // 7 Slot Cells
     r.slotCells.forEach((sc, idx)=>{
       const w = colW[idx+1];
-      let bg = '#334155', fg = '#cbd5e1';
+      let bg = r.isToday ? '#0c4a6e' : '#1e293b';
+      let fg = '#f8fafc';
       if(isPH){ bg = '#fde047'; fg = '#111827'; }
       else if(sc.eff === 'LV' || sc.eff === 'L'){ bg = '#dc2626'; fg = '#ffffff'; }
       else if(sc.eff === 'OL'){ bg = '#16a34a'; fg = '#ffffff'; }
       else if(sc.vac){ bg = '#fde047'; fg = '#111827'; }
-      else if(sc.offDuty){ bg = '#0f766e'; fg = '#ccfbf1'; }
-      else if(sc.eff === 'A'){ bg = '#0369a1'; fg = '#e0f2fe'; }
-      else if(sc.eff === 'B'){ bg = '#b45309'; fg = '#fef3c7'; }
-      else if(sc.eff === 'C'){ bg = '#6d28d9'; fg = '#ede9fe'; }
+      else if(sc.eff === 'OFF' && !sc.offDuty && !r.isToday){ bg = '#0f172a'; fg = '#94a3b8'; }
       drawCellBg(cx, y, w, r.rh, bg, isPH ? '#ca8a04' : '#334155');
 
       const startY = y + (r.rh - sc.lines.length*18)/2 + 14;
@@ -1352,10 +1345,9 @@ function shareMonthPhoto(){
       cx += w;
     });
 
-    // 4 Area Cells
     r.areaCells.forEach((lines, idx)=>{
       const w = colW[8+idx];
-      const bg = isPH ? '#fde047' : '#312e81';
+      const bg = isPH ? '#fde047' : (r.isToday ? '#1e40af' : '#312e81');
       drawCellBg(cx, y, w, r.rh, bg, isPH ? '#ca8a04' : '#334155');
       if(lines.length){
         const startY = y + (r.rh - lines.length*17)/2 + 13;
@@ -1367,10 +1359,15 @@ function shareMonthPhoto(){
       }
       cx += w;
     });
+
+    if(r.isToday){
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(padX, y, tableW, r.rh);
+    }
     y += r.rh;
   });
 
-  // Monthly Summary Table at Bottom
   y += 28;
   ctx.textAlign = 'left';
   ctx.fillStyle = '#5eead4';
@@ -1378,7 +1375,7 @@ function shareMonthPhoto(){
   ctx.fillText(`MONTHLY SUMMARY — ${monthLabel.toUpperCase()}`, padX, y);
   y += 14;
 
-  const sumCols = [220, 120, 120, 120, 120, 120, 120, 120, 160, 160];
+  const sumCols = [235, 120, 120, 120, 120, 120, 120, 120, 160, 160];
   const sumHeaders = ['Member','Shift A','Shift B','Shift C','OFF','LV','OL','OT Duties','Total Points',`Leaves (${yr})`];
   ctx.textAlign = 'center';
   let sx = padX;
@@ -1480,7 +1477,9 @@ function renderRegister(){
     }).join('');
     rows += `<tr id="${ds===today?'todayRow':''}" class="${day.isPH?'ph-row':''} ${ds===today?'today-row':''}">
       <td class="col-date${sunClass}" onclick="togglePH('${ds}')">
-        <b>${fmtDate(ds)}</b> ${day.isPH?'<span class="ph-pill">PH</span>':''}
+        <b>${fmtDate(ds)}</b>
+        ${ds===today?'<span class="today-pill">TODAY</span>':''}
+        ${day.isPH?'<span class="ph-pill">PH</span>':''}
       </td>
       ${cells}
       ${areaCells}
@@ -1513,7 +1512,7 @@ function renderRegister(){
         `).join('')}
       </div>
       <div class="row" style="margin-top:6px;gap:5px">
-        <span class="badge b-A">A</span><span class="badge b-B">B</span><span class="badge b-C">C</span>
+        <span class="badge b-TODAY">TODAY</span>
         <span class="badge b-LV">LV</span><span class="badge b-OL">OL</span><span class="badge b-PH">VACANT / PH</span>
         ${isMaster()?'<span class="muted">(Master: Tap Date = PH | Tap Name = Points/Leaves/Settings)</span>':''}
       </div>
@@ -1614,6 +1613,7 @@ async function sendMonthPdf(){
   const [yr, mo] = regMonth.split('-').map(Number);
   const daysInMonth = new Date(yr, mo, 0).getDate();
   const monthLabel = fmtMonthName(regMonth);
+  const today = todayStr();
   doc.setFontSize(13);
   doc.text(`Shift Rota Register — ${monthLabel}`, 10, 10);
   doc.setFontSize(8);
@@ -1632,8 +1632,9 @@ async function sendMonthPdf(){
   for(let d=1; d<=daysInMonth; d++){
     const ds = `${regMonth}-${String(d).padStart(2,'0')}`;
     const day = getDay(ds);
-    const row = [fmtDate(ds) + (day.isPH ? ' [PH]' : '')];
-    const rowMeta = { isPH: !!day.isPH, isSun: isSunday(ds), cols: [] };
+    const isT = ds === today;
+    const row = [fmtDate(ds) + (isT ? ' [TODAY]' : '') + (day.isPH ? ' [PH]' : '')];
+    const rowMeta = { isPH: !!day.isPH, isSun: isSunday(ds), isToday: isT, cols: [] };
     SLOT_IDS.forEach(id=>{
       const { main, ots, e } = formatCellText(id, ds);
       const lines = [main];
@@ -1675,7 +1676,7 @@ async function sendMonthPdf(){
         return;
       }
       if(data.column.index === 0){
-        data.cell.styles.fillColor = m.isSun ? [157, 23, 77] : [22, 78, 99];
+        data.cell.styles.fillColor = m.isToday ? [2, 132, 199] : (m.isSun ? [157, 23, 77] : [22, 78, 99]);
         data.cell.styles.textColor = [255, 255, 255];
         data.cell.styles.fontStyle = 'bold';
       } else if(data.column.index >= 1 && data.column.index <= 7){
@@ -1686,19 +1687,15 @@ async function sendMonthPdf(){
           data.cell.styles.fillColor = [22, 163, 74]; data.cell.styles.textColor = [255, 255, 255];
         } else if(cm.vac){
           data.cell.styles.fillColor = [253, 224, 71]; data.cell.styles.textColor = [17, 24, 39];
-        } else if(cm.offDuty){
-          data.cell.styles.fillColor = [15, 118, 110]; data.cell.styles.textColor = [255, 255, 255];
-        } else if(cm.eff === 'A'){
-          data.cell.styles.fillColor = [3, 105, 161]; data.cell.styles.textColor = [255, 255, 255];
-        } else if(cm.eff === 'B'){
-          data.cell.styles.fillColor = [180, 83, 9]; data.cell.styles.textColor = [255, 255, 255];
-        } else if(cm.eff === 'C'){
-          data.cell.styles.fillColor = [109, 40, 217]; data.cell.styles.textColor = [255, 255, 255];
+        } else if(m.isToday){
+          data.cell.styles.fillColor = [12, 74, 110]; data.cell.styles.textColor = [255, 255, 255];
+        } else if(cm.eff === 'OFF' && !cm.offDuty){
+          data.cell.styles.fillColor = [15, 23, 42]; data.cell.styles.textColor = [148, 163, 184];
         } else {
-          data.cell.styles.fillColor = [51, 65, 85]; data.cell.styles.textColor = [226, 232, 240];
+          data.cell.styles.fillColor = [30, 41, 59]; data.cell.styles.textColor = [248, 250, 252];
         }
       } else {
-        data.cell.styles.fillColor = [49, 46, 129];
+        data.cell.styles.fillColor = m.isToday ? [30, 64, 175] : [49, 46, 129];
         data.cell.styles.textColor = [224, 231, 255];
       }
     }
@@ -1734,7 +1731,6 @@ async function sendMonthPdf(){
   doc.save(fileName);
   alert(`PDF saved as ${fileName}. You can now attach and share it on WhatsApp!`);
 }
-// Feature #7: PH List + Festivals Tracker (Last Year Leave & Double Duty + This Year Live)
 function getDateLiveBreakdown(ds){
   const day = getDay(ds);
   const onLeave = [];
@@ -1949,7 +1945,6 @@ function autoImportLastYearFest(){
   const ds = document.getElementById('fDate').value;
   if(!ds){ alert('Enter festival date first.'); return; }
   const prevYr = String(Number(ds.slice(0,4)) - 1);
-  // Look for matching festival name in prevYr, else fallback to same month-day in prevYr
   let matchDate = Object.values(state.festivals || {}).find(x =>
     (x.date || '').startsWith(prevYr) && name && (x.name || '').trim().toLowerCase() === name
   )?.date;
@@ -1991,7 +1986,6 @@ function saveFestival(festId){
   state.festivals[id] = fest;
   queueWrite(`festivals/${id}`, fest);
 
-  // Sync Official PH status on the Register date
   if(isPH){
     if(!state.days[date]) state.days[date] = { isPH:false, entries:{}, areas:{}, ackAlerts:{} };
     state.days[date].isPH = true;
@@ -2020,7 +2014,6 @@ function deleteFestival(festId){
   render();
 }
 
-// Feature #2: 1-Tap Phone Calendar Sync (.ics)
 function icsEsc(str){
   return String(str || '').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
 }
@@ -2635,15 +2628,21 @@ function renderMera(){
     <div class="card">
       <h2>📩 Send Request (LV / OL / NO OT)</h2>
       <div class="grid2">
-        <div><label>Date</label><input type="date" id="reqDate" value="${todayStr()}"></div>
-        <div><label>Type</label>
-          <select id="reqType">
-            <option value="LV">LV (Normal Leave)</option>
-            <option value="OL">OL (Special Leave)</option>
-            <option value="NO OT">NO OT</option>
-          </select>
-        </div>
+        <div><label>From Date</label><input type="date" id="reqFrom" value="${todayStr()}" onchange="if(document.getElementById('reqTo').value<this.value)document.getElementById('reqTo').value=this.value"></div>
+        <div><label>To Date</label><input type="date" id="reqTo" value="${todayStr()}"></div>
       </div>
+      <div style="margin-top:8px">
+        <label>Type</label>
+        <select id="reqType">
+          <option value="LV">LV (Normal Leave)</option>
+          <option value="OL">OL (Special Leave)</option>
+          <option value="NO OT">NO OT</option>
+        </select>
+      </div>
+      <label class="row" style="margin-top:8px">
+        <input type="checkbox" id="reqSkipOff" checked style="width:auto">
+        Skip Weekly OFF days (for multi-day requests)
+      </label>
       <div style="margin-top:8px"><label>Reason</label><input id="reqNote" placeholder="Enter reason..."></div>
       <button class="btn" style="margin-top:10px" onclick="sendReq()">Send Request</button>
     </div>
@@ -2667,8 +2666,8 @@ function renderMera(){
       <h2>📋 My Requests</h2>
       ${myReqs.length ? myReqs.map(r=>`
         <div class="row between" style="padding:6px 0;border-top:1px solid var(--border)">
-          <span><b>${esc(r.date)}</b> — ${esc(r.type)} (${esc(r.note||'-')})</span>
-          <span class="badge ${r.status==='Approved'?'b-OL':r.status==='Rejected'?'b-LV':'b-B'}">${esc(r.status)}</span>
+          <span><b>${esc(fmtReqRange(r))}</b> — ${esc(r.type)} (${esc(r.note||'-')})</span>
+          <span class="badge ${r.status==='Approved'?'b-OL':r.status==='Rejected'?'b-LV':'b-OFF'}">${esc(r.status)}</span>
         </div>
       `).join('') : '<div class="muted">No requests found</div>'}
     </div>
@@ -2687,14 +2686,35 @@ function shareMy7Days(slotId){
 }
 function sendReq(){
   if(!savedUser) return;
-  const date = document.getElementById('reqDate').value;
+  const from = document.getElementById('reqFrom').value;
+  const to = document.getElementById('reqTo').value;
   const type = document.getElementById('reqType').value;
+  const skipOff = document.getElementById('reqSkipOff').checked;
   const note = document.getElementById('reqNote').value.trim();
+  if(!from || !to || from > to){
+    alert('From Date must be earlier than or equal to To Date.');
+    return;
+  }
+  const totalDays = diffDays(to, from) + 1;
+  if(totalDays > 90){
+    alert('Maximum 90 days allowed in a single request.');
+    return;
+  }
   const id = 'r' + Date.now();
-  const req = { id, slotId: savedUser.slotId, name: state.slots[savedUser.slotId].name, date, type, note, status:'Pending' };
+  const req = {
+    id,
+    slotId: savedUser.slotId,
+    name: state.slots[savedUser.slotId].name,
+    date: from,
+    toDate: to,
+    skipOff,
+    type,
+    note,
+    status:'Pending'
+  };
   state.requests[id] = req;
   queueWrite(`requests/${id}`, req);
-  addAudit(`${req.name} requested ${type} for ${date}`);
+  addAudit(`${req.name} requested ${type} for ${from===to?from:from+' to '+to}`);
   alert('Request sent!');
   render();
 }
@@ -2728,7 +2748,11 @@ function renderMaster(){
         <h2>🔔 Pending Requests (${pendingReqs.length})</h2>
         ${pendingReqs.length ? pendingReqs.map(r=>`
           <div class="row between" style="padding:8px 0;border-top:1px solid var(--border)">
-            <div><b>${esc(r.name)}</b> — ${esc(r.type)} on <b>${esc(r.date)}</b><div class="muted">${esc(r.note||'')}</div></div>
+            <div>
+              <b>${esc(r.name)}</b> — ${esc(r.type)} on <b>${esc(fmtReqRange(r))}</b>
+              ${(r.toDate && r.toDate!==r.date && r.skipOff!==false)?'<span class="muted">(Skip OFF)</span>':''}
+              <div class="muted">${esc(r.note||'')}</div>
+            </div>
             <div class="row">
               <button class="btn btn-green btn-sm" onclick="decideReq('${r.id}','Approved')">Approve</button>
               <button class="btn btn-sec btn-sm" onclick="openApproveEdit('${r.id}')">Edit &amp; Approve</button>
@@ -2815,10 +2839,16 @@ function openApproveEdit(reqId){
   if(!canEdit()) return;
   const r = state.requests[reqId];
   if(!r) return;
+  const toD = r.toDate || r.date;
+  const skipOff = r.skipOff !== false;
   openModal(`
     <h2>Edit &amp; Approve — ${esc(r.name)}</h2>
-    <div class="muted" style="margin-bottom:8px">Date: <b>${esc(r.date)}</b> | Requested: <b>${esc(r.type)}</b> (${esc(r.note||'-')})</div>
-    <label>Apply Action</label>
+    <div class="muted" style="margin-bottom:8px">Requested: <b>${esc(r.type)}</b> (${esc(r.note||'-')})</div>
+    <div class="grid2">
+      <div><label>From Date</label><input type="date" id="apFrom" value="${esc(r.date)}"></div>
+      <div><label>To Date</label><input type="date" id="apTo" value="${esc(toD)}"></div>
+    </div>
+    <label style="margin-top:8px">Apply Action</label>
     <select id="apAction">
       <option value="LV" ${r.type==='LV'?'selected':''}>LV (Normal Leave)</option>
       <option value="OL" ${r.type==='OL'?'selected':''}>OL (Special Leave)</option>
@@ -2828,6 +2858,10 @@ function openApproveEdit(reqId){
       <option value="SH_C">Shift Change -> C</option>
       <option value="SH_OFF">Shift Change -> OFF</option>
     </select>
+    <label class="row" style="margin-top:8px">
+      <input type="checkbox" id="apSkipOff" ${skipOff?'checked':''} style="width:auto">
+      Skip Weekly OFF days (if multi-day)
+    </label>
     <div class="row" style="margin-top:12px">
       <button class="btn btn-green" onclick="confirmApproveEdit('${reqId}')">Approve with Change</button>
       <button class="btn btn-sec" onclick="closeModal()">Cancel</button>
@@ -2837,30 +2871,59 @@ function openApproveEdit(reqId){
 function confirmApproveEdit(reqId){
   if(!canEdit()) return;
   const act = document.getElementById('apAction').value;
+  const from = document.getElementById('apFrom').value;
+  const to = document.getElementById('apTo').value;
+  const skipOff = document.getElementById('apSkipOff').checked;
+  if(!from || !to || from > to){
+    alert('From Date must be earlier than or equal to To Date.');
+    return;
+  }
   closeModal();
-  decideReq(reqId, 'Approved', act);
+  decideReq(reqId, 'Approved', act, from, to, skipOff);
 }
-function decideReq(reqId, status, overrideAction){
+function decideReq(reqId, status, overrideAction, customFrom, customTo, customSkipOff){
   if(!canEdit()) return;
   const r = state.requests[reqId];
   if(!r) return;
   const applied = overrideAction || r.type;
+  const from = customFrom || r.date;
+  const to = customTo || r.toDate || r.date;
+  const skipOff = (customSkipOff !== undefined) ? customSkipOff : (r.skipOff !== false);
+
   r.status = status;
   queueWrite(`requests/${reqId}/status`, status);
+
+  const rangeTxt = from === to ? fmtDate(from) : `${fmtDate(from)} → ${fmtDate(to)}`;
   if(status === 'Approved'){
-    if(!state.days[r.date]) state.days[r.date] = { isPH:false, entries:{}, areas:{}, ackAlerts:{} };
-    if(!state.days[r.date].entries) state.days[r.date].entries = {};
-    const cur = state.days[r.date].entries[r.slotId] || {};
-    if(applied === 'NO OT') cur.noOt = true;
-    else if(applied.startsWith('SH_')) cur.shiftTo = applied.slice(3);
-    else cur.leave = applied;
-    state.days[r.date].entries[r.slotId] = cur;
-    queueWrite(`days/${r.date}/entries/${r.slotId}`, cur);
+    const totalDays = Math.min(90, Math.max(1, diffDays(to, from) + 1));
+    const undoItems = [];
+    let appliedDays = 0;
+    for(let i=0; i<totalDays; i++){
+      const ds = addDays(from, i);
+      if(totalDays > 1 && skipOff && getBaseShift(r.slotId, ds) === 'OFF') continue;
+      if(!state.days[ds]) state.days[ds] = { isPH:false, entries:{}, areas:{}, ackAlerts:{} };
+      if(!state.days[ds].entries) state.days[ds].entries = {};
+      const prevEntry = state.days[ds].entries[r.slotId] ? JSON.parse(JSON.stringify(state.days[ds].entries[r.slotId])) : null;
+      undoItems.push({ path:`days/${ds}/entries/${r.slotId}`, prev: prevEntry });
+      const cur = JSON.parse(JSON.stringify(prevEntry || { shiftTo:'', leave:'', noOt:false, note:'', ots:[] }));
+      if(applied === 'NO OT') cur.noOt = true;
+      else if(applied.startsWith('SH_')) cur.shiftTo = applied.slice(3);
+      else cur.leave = applied;
+      state.days[ds].entries[r.slotId] = cur;
+      queueWrite(`days/${ds}/entries/${r.slotId}`, cur);
+      appliedDays++;
+    }
+    if(undoItems.length) setUndo(`Approve ${r.name} (${applied})`, undoItems);
+    addAudit(
+      `Approved ${r.name} (${applied}) for ${rangeTxt} (${appliedDays} day(s))`,
+      `*${r.name}* request for ${rangeTxt} (${appliedDays} day(s)) was *Approved* (${applied}).`
+    );
+  } else {
+    addAudit(
+      `Rejected ${r.name} (${applied}) for ${rangeTxt}`,
+      `*${r.name}* request for ${rangeTxt} was *Rejected* (${applied}).`
+    );
   }
-  addAudit(
-    `${status} ${r.name} (${applied}) on ${r.date}`,
-    `*${r.name}* request for ${fmtDate(r.date)} was *${status}* (${applied}).`
-  );
   render();
 }
 function saveEditors(){
