@@ -79,6 +79,7 @@ td.dim-cell{opacity:.3}
 .modal{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:14px;border-top:1px solid var(--border)}
 .chip{display:inline-flex;align-items:center;gap:5px;background:var(--card2);border:1px solid var(--border);border-radius:99px;padding:3px 9px;font-size:12px}
 .chip button{background:none;border:none;color:var(--red);font-weight:800;cursor:pointer;padding:0 2px;font-size:13px}
+.chip .ar-in{color:#4ade80}.chip .ar-out{color:#fcd34d}
 .login-box{max-width:400px;margin:28px auto}
 .master-box{background:#0f172a;border:1px solid #facc1566;border-radius:10px;padding:10px;margin-top:10px}
 .fest-box{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:9px;margin-top:8px}
@@ -132,6 +133,9 @@ const CYCLE_21=['A','A','A','A','A','A','OFF','C','C','C','C','C','C','OFF','B',
 const CYCLE_LABELS=['A (Day 1)','A (Day 2)','A (Day 3)','A (Day 4)','A (Day 5)','A (Day 6)','OFF (after A)','C (Day 1)','C (Day 2)','C (Day 3)','C (Day 4)','C (Day 5)','C (Day 6)','OFF (after C)','B (Day 1)','B (Day 2)','B (Day 3)','B (Day 4)','B (Day 5)','B (Day 6)','OFF (after B)'];
 const SHIFT_TIMES={A:{label:'06:00 - 14:00',start:'060000',end:'140000',nextDay:false},B:{label:'14:00 - 22:00',start:'140000',end:'220000',nextDay:false},C:{label:'22:00 - 06:00',start:'220000',end:'060000',nextDay:true}};
 const AREAS=['A-100','A-200','A-FB-1','BREAKER'];
+/* Area Movement arrows (direction badalni ho to sirf ye do values swap karo) */
+const AREA_IN_ICON='⬅️';
+const AREA_OUT_ICON='➡️';
 const SLOT_IDS=['s1','s2','s3','s4','s5','s6','s7'];
 const DEFAULT_SLOTS={
  s1:{id:'s1',name:'Hemant',cycleOffset:8,openingPoints:478,openingLeaves:30,openingYear:2026,isVacant:false},
@@ -193,7 +197,7 @@ function formatCellText(id,ds){
  return{main,ots,e,base};
 }
 function cellStyle(id,ds,isToday,isPH){
- const eff=getEffectiveShift(id,ds);const{ots,base,e}=formatCellText(id,ds);
+ const eff=getEffectiveShift(id,ds);const{ots,base}=formatCellText(id,ds);
  if(eff==='LV'||eff==='L')return{bg:'#fca5a5',fg:'#7f1d1d'};
  if(eff==='OL')return{bg:'#86efac',fg:'#14532d'};
  if(isPH)return{bg:'#fef08a',fg:'#111827'};
@@ -508,7 +512,7 @@ function renderToday(){
   ots.forEach(o=>{if(groups[o.shift])groups[o.shift].push({id,s,main:`OT (${o.type})`,ots:[],e,isOt:true});});
  });
  const todayAlerts=getDateAlerts(selDate),upAlerts=getUpcomingAlerts();
- const areaHtml=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return'';return `<div class="chip"><b>${a}:</b> ${na.ins.map(x=>`<span class="ar-in">➡️ ${esc(x)}</span>`).join(', ')} ${na.outs.map(x=>`<span class="ar-out">⬅️ ${esc(x)}</span>`).join(', ')}</div>`;}).filter(Boolean).join(' ');
+ const areaHtml=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return'';return `<div class="chip"><b>${a}:</b> ${na.ins.map(x=>`<span class="ar-in">${AREA_IN_ICON} ${esc(x)}</span>`).join(', ')} ${na.outs.map(x=>`<span class="ar-out">${AREA_OUT_ICON} ${esc(x)}</span>`).join(', ')}</div>`;}).filter(Boolean).join(' ');
  const notice=(state.meta?.notice||'').trim();
  const festsToday=Object.values(state.festivals||{}).filter(f=>f.date===selDate);
  return `${notice||isMaster()?`<div class="notice-box"><div class="row between"><b style="color:#7dd3fc">📢 Notice Board</b>${isMaster()?`<button class="btn btn-sec btn-xs" onclick="openNoticeModal()">${notice?'✏️ Edit Notice':'➕ Add Notice'}</button>`:''}</div>${notice?`<div style="margin-top:6px;white-space:pre-wrap">${esc(notice)}</div>`:''}</div>`:''}
@@ -639,7 +643,7 @@ function renderRegister(){
   const areaCells=AREAS.map((a,i)=>{
    const na=normalizeArea(day.areas?.[a]);
    const bg=isPH?'#fef08a':(isT?'#dbeafe':AREA_COL[i].bg);
-   return `<td class="cell-click" style="background:${bg}" onclick="openEditAreas('${ds}')">${na.ins.map(x=>`<div class="ar-in">➡️ ${esc(x)}</div>`).join('')}${na.outs.map(x=>`<div class="ar-out">⬅️ ${esc(x)}</div>`).join('')}</td>`;
+   return `<td class="cell-click" style="background:${bg}" onclick="openEditAreas('${ds}')">${na.ins.map(x=>`<div class="ar-in">${AREA_IN_ICON} ${esc(x)}</div>`).join('')}${na.outs.map(x=>`<div class="ar-out">${AREA_OUT_ICON} ${esc(x)}</div>`).join('')}</td>`;
   }).join('');
   const dateBg=isPH?'#fef08a':(isT?'#93c5fd':(sun?'#fde2e4':'#e2e8f0'));
   rows+=`<tr id="${isT?'todayRow':''}"><td class="col-date" style="background:${dateBg}" ${isMaster()?`onclick="togglePH('${ds}')"`:''}><b>${fmtDate(ds)}</b>${isT?'<span class="today-pill">TODAY</span>':''}${isPH?'<span class="ph-pill">PH</span>':''}</td>${cells}${areaCells}</tr>`;
@@ -802,7 +806,7 @@ async function sendMonthPdf(){
   const ds=`${regMonth}-${String(d).padStart(2,'0')}`;const day=getDay(ds);const isT=ds===today,isPH=!!day.isPH;
   const row=[fmtDate(ds)+(isT?' [TODAY]':'')+(isPH?' [PH]':'')];
   const cs=[];
-  SLOT_IDS.forEach(id=>{const{main,ots,e}=formatCellText(id,ds);const l=[main];if(ots.length)l.push(ots.map(o=>o.type).join(','));if(e.noOt)l.push('NO OT');row.push(l.join('\n'));cs.push(cellStyle(id,ds,isT,isPH));});
+  SLOT_IDS.forEach(id=>{const{main,ots,e}=formatCellText(id,ds);const l=[main.replace('⇄','<>')];if(ots.length)l.push(ots.map(o=>o.type).join(','));if(e.noOt)l.push('NO OT');row.push(l.join('\n'));cs.push(cellStyle(id,ds,isT,isPH));});
   AREAS.forEach(a=>{const na=normalizeArea(day.areas?.[a]);const l=[];na.ins.forEach(x=>l.push('IN: '+x));na.outs.forEach(x=>l.push('OUT: '+x));row.push(l.join('\n'));});
   body.push(row);meta.push({isPH,isT,isSun:isSunday(ds),cs});
  }
@@ -977,6 +981,7 @@ function openSwapModal(){
 }
 function updateSwapPreview(){
  const ds=$('swDate').value,a=$('swSlot1').value,b=$('swSlot2').value;
+ if(!ds){$('swPreview').innerHTML='Date select karo.';return;}
  $('swPreview').innerHTML=`Abhi ${fmtDate(ds)}: <b>${esc(nm(a))} (${getEffectiveShift(a,ds)})</b> ⇄ <b>${esc(nm(b))} (${getEffectiveShift(b,ds)})</b>`;
 }
 function applySwap(){
@@ -1011,17 +1016,17 @@ function applyBulkAction(){
  for(let i=0;i<total;i++){
   const ds=addDays(from,i);
   if(skipOff&&act!=='CLEAR'&&getBaseShift(slot,ds)==='OFF')continue;
-  let entry=null;
+  let entry=null,keepPartner='';
   if(act!=='CLEAR'){
    const cur=getPlanned(ds,slot,P);
    entry={...cur,ots:cur.ots||[]};
    if(act==='LV'||act==='OL'){entry.leave=act;entry.shiftTo='';}
-   else if(act==='NOOT'){entry.noOt=true;}
+   else if(act==='NOOT'){entry.noOt=true;keepPartner=cur.swapWith||'';}
    else if(act.startsWith('SH_')){entry.shiftTo=act.slice(3);entry.leave='';}
    if(note)entry.note=note;
   }
-  const err=planChange(ds,slot,entry,'',P);
-  if(err)return alert(err);
+  const err=planChange(ds,slot,entry,keepPartner,P);
+  if(err)return alert(fmtDate(ds)+': '+err);
   count++;
  }
  commitPlan(P,`Bulk ${act} ${nm(slot)} (${count} days)`);
@@ -1055,21 +1060,49 @@ function applyBaseRange(){
  closeModal();render();
 }
 
-/* ================= AREA MOVEMENT ================= */
+/* ================= AREA MOVEMENT (Quick Pick hata diya, sirf naam + button) ================= */
 function openEditAreas(ds){areaDraft={};AREAS.forEach(a=>areaDraft[a]=normalizeArea(getDay(ds).areas?.[a]));renderAreasModal(ds);}
 function renderAreasModal(ds){
  const ed=canEdit();
- const pick=`<option value="">-- Quick Pick --</option>`+SLOT_IDS.filter(x=>!state.slots[x].isVacant).map(x=>{const v=`${nm(x)} (${getEffectiveShift(x,ds)})`;return `<option value="${esc(v)}">${esc(v)}</option>`;}).join('');
+ const listHtml=(a,dir)=>{
+  const list=(areaDraft[a]&&areaDraft[a][dir])||[];
+  if(!list.length)return '<span class="muted">None</span>';
+  return list.map((v,i)=>`<span class="chip"><span class="${dir==='ins'?'ar-in':'ar-out'}">${dir==='ins'?AREA_IN_ICON:AREA_OUT_ICON} ${esc(v)}</span>${ed?`<button type="button" onclick="removeAreaItem('${ds}','${a}','${dir}',${i})">×</button>`:''}</span>`).join(' ');
+ };
+ const addRow=(a,dir,inputId)=>ed?`<div class="row" style="flex-wrap:nowrap"><input id="${inputId}" placeholder="Name (Shift)" onkeydown="if(event.key==='Enter')addAreaItem('${ds}','${a}','${dir}','${inputId}')"/><button type="button" class="btn btn-sm" onclick="addAreaItem('${ds}','${a}','${dir}','${inputId}')">+</button></div>`:'';
  openModal(`<h2>🏭 Area Movement — ${fmtDate(ds)}</h2><p class="muted">Har area me multiple IN / OUT entries add kar sakte ho.</p>
- ${AREAS.map(a=>{const cur=areaDraft[a]||{ins:[],outs:[]};return `<div class="card" style="padding:10px;background:#0f172a"><b>${a}</b>
-  <div style="margin-top:6px"><label>➡️ Incoming (${cur.ins.length})</label><div class="row" style="margin-bottom:6px">${cur.ins.length?cur.ins.map((v,i)=>`<span class="chip"><span class="ar-in">➡️ ${esc(v)}</span>${ed?`<button onclick="removeAreaItem('${ds}','${a}','ins',${i})">×</button>`:''}</span>`).join(''):'<span class="muted">None</span>'}</div>
-  ${ed?`<div class="grid2" style="gap:6px"><select onchange="if(this.value){\$('in_${a}').value=this.value;this.value='';}">${pick}</select><div class="row" style="flex-wrap:nowrap"><input id="in_${a}" placeholder="Name (Shift)"/><button class="btn btn-sm" onclick="addAreaItem('${ds}','${a}','ins','in_${a}')">+</button></div></div>`:''}</div>
-  <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px"><label>⬅️ Outgoing (${cur.outs.length})</label><div class="row" style="margin-bottom:6px">${cur.outs.length?cur.outs.map((v,i)=>`<span class="chip"><span class="ar-out">⬅️ ${esc(v)}</span>${ed?`<button onclick="removeAreaItem('${ds}','${a}','outs',${i})">×</button>`:''}</span>`).join(''):'<span class="muted">None</span>'}</div>
-  ${ed?`<div class="grid2" style="gap:6px"><select onchange="if(this.value){\$('out_${a}').value=this.value;this.value='';}">${pick}</select><div class="row" style="flex-wrap:nowrap"><input id="out_${a}" placeholder="Name (Shift)"/><button class="btn btn-sm" onclick="addAreaItem('${ds}','${a}','outs','out_${a}')">+</button></div></div>`:''}</div></div>`;}).join('')}
+ ${AREAS.map(a=>{
+  const cur=areaDraft[a]||{ins:[],outs:[]};
+  return `<div class="card" style="padding:10px;background:#0f172a"><b>${a}</b>
+  <div style="margin-top:6px"><label>${AREA_IN_ICON} Incoming (${cur.ins.length})</label>
+   <div class="row" style="margin-bottom:6px">${listHtml(a,'ins')}</div>
+   ${addRow(a,'ins','in_'+a)}
+  </div>
+  <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px"><label>${AREA_OUT_ICON} Outgoing (${cur.outs.length})</label>
+   <div class="row" style="margin-bottom:6px">${listHtml(a,'outs')}</div>
+   ${addRow(a,'outs','out_'+a)}
+  </div></div>`;
+ }).join('')}
  <div class="row">${ed?`<button class="btn" onclick="saveAreas('${ds}')">Save All Areas</button>`:''}<button class="btn btn-sec" onclick="closeModal()">Close</button></div>`);
 }
-function addAreaItem(ds,area,dir,inputId){const v=($(inputId)?.value||'').trim();if(!v)return;areaDraft[area][dir].push(v);renderAreasModal(ds);}
-function removeAreaItem(ds,area,dir,idx){areaDraft[area][dir].splice(idx,1);renderAreasModal(ds);}
+/* Dusre boxes me jo likha hai (abhi + nahi dabaya) use bachane ke liye */
+function keepTypedAreaInputs(){
+ const typed={};
+ AREAS.forEach(a=>{['in_','out_'].forEach(p=>{const el=$(p+a);if(el&&el.value)typed[p+a]=el.value;});});
+ return typed;
+}
+function restoreTypedAreaInputs(typed){Object.keys(typed).forEach(k=>{const el=$(k);if(el)el.value=typed[k];});}
+function addAreaItem(ds,area,dir,inputId){
+ const v=($(inputId)?.value||'').trim();if(!v)return;
+ const typed=keepTypedAreaInputs();delete typed[inputId];
+ areaDraft[area][dir].push(v);
+ renderAreasModal(ds);restoreTypedAreaInputs(typed);
+}
+function removeAreaItem(ds,area,dir,idx){
+ const typed=keepTypedAreaInputs();
+ areaDraft[area][dir].splice(idx,1);
+ renderAreasModal(ds);restoreTypedAreaInputs(typed);
+}
 function saveAreas(ds){
  if(!canEdit())return;
  const obj={};
@@ -1249,6 +1282,7 @@ function shareMy7Days(id){
  for(let i=0;i<7;i++){const d=addDays(todayStr(),i);const{main,ots,e}=formatCellText(id,d);txt+=`${fmtDate(d)}: *${main}*${ots.length?' (+'+ots.map(o=>o.type).join(',')+')':''}${e.noOt?' [NO OT]':''}${getDay(d).isPH?' [PH]':''}\n`;}
  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
 }
+function syncReqTo(){const f=$('reqFrom'),t=$('reqTo');if(f&&t&&t.value<f.value)t.value=f.value;}
 function renderMera(){
  const id=savedUser.slotId,s=state.slots[id],st=calcStats(id,selectedYear);
  const ledger=getSlotLedger(id,selectedYear).reverse();
@@ -1266,7 +1300,7 @@ function renderMera(){
  <div class="card"><h2>📆 Sync to Phone Calendar (.ics)</h2><div class="muted" style="margin-bottom:8px">Google / Apple Calendar me shift timings (A: 06-14, B: 14-22, C: 22-06) aur 1 ghante pehle reminder.</div>
   <div class="row"><input type="month" value="${calSyncMonth}" onchange="calSyncMonth=this.value" style="width:auto"/><button class="btn btn-sm" onclick="downloadMemberIcs('${id}',calSyncMonth)">📅 Add Month to Calendar (.ics)</button></div></div>
  <div class="card"><h2>📨 Send Request (LV / OL / NO OT)</h2>
-  <div class="grid2"><div><label>From Date</label><input id="reqFrom" type="date" value="${todayStr()}" onchange="if(\$('reqTo').value<this.value)\$('reqTo').value=this.value"/></div><div><label>To Date</label><input id="reqTo" type="date" value="${todayStr()}"/></div></div>
+  <div class="grid2"><div><label>From Date</label><input id="reqFrom" type="date" value="${todayStr()}" onchange="syncReqTo()"/></div><div><label>To Date</label><input id="reqTo" type="date" value="${todayStr()}"/></div></div>
   <div style="margin-top:8px"><label>Type</label><select id="reqType"><option value="LV">LV (Normal Leave)</option><option value="OL">OL (Special Leave)</option><option value="NO OT">NO OT</option></select></div>
   <label class="row" style="margin-top:8px"><input type="checkbox" id="reqSkipOff" checked style="width:auto"/> Weekly OFF skip karo</label>
   <div style="margin-top:8px"><label>Reason</label><input id="reqNote" placeholder="Enter reason..."/></div>
@@ -1302,16 +1336,15 @@ function decideReq(reqId,status,overrideAction,customFrom,customTo,customSkipOff
    const ds=addDays(from,i);
    if(skipOff&&getBaseShift(r.slotId,ds)==='OFF')continue;
    const cur=getPlanned(ds,r.slotId,P);
-   let entry={...cur,ots:cur.ots||[]};
+   let entry={...cur,ots:cur.ots||[]};let keepPartner='';
    if(applied==='LV'||applied==='OL'){entry.leave=applied;entry.shiftTo='';}
-   else if(applied==='NO OT'){entry.noOt=true;}
+   else if(applied==='NO OT'){entry.noOt=true;keepPartner=cur.swapWith||'';}
    else if(applied.startsWith('SH_')){entry.shiftTo=applied.slice(3);entry.leave='';}
    if(!entry.note&&r.note)entry.note=r.note;
-   const err=planChange(ds,r.slotId,entry,'',P);
+   const err=planChange(ds,r.slotId,entry,keepPartner,P);
    if(!err)cnt++;
   }
-  commitPlan(P,`Approved ${r.name} ${applied} (${cnt} days)`);
-  addAudit(`Approved ${r.name} ${applied} ${rangeTxt}`,`${r.name} request ${rangeTxt} (${cnt} days) approved: ${applied}`);
+  commitPlan(P,`Approved ${r.name} ${applied} ${rangeTxt} (${cnt} days)`);
  }else{
   addAudit(`Rejected ${r.name} ${applied} ${rangeTxt}`,`${r.name} request ${rangeTxt} rejected`);
  }
@@ -1394,9 +1427,9 @@ function renderMaster(){
  ${isMaster()?`<div class="card"><h2>👥 Assign 2 Rota Editors</h2><div class="grid2">${[0,1].map(i=>`<div><label>Editor ${i+1}</label><select onchange="saveEditors()" id="edPick${i}">${SLOT_IDS.filter(id=>id!==state.meta.masterId).map(id=>`<option value="${id}" ${editors[i]===id?'selected':''}>${esc(nm(id))}</option>`).join('')}</select></div>`).join('')}</div></div>
  <div class="card"><div class="row between" style="margin-bottom:6px"><h2 style="margin:0">📊 7 Slots &amp; Yearly Report</h2><select onchange="selectedYear=Number(this.value);render()" style="width:auto">${[2025,2026,2027,2028,2029,2030].map(y=>`<option value="${y}" ${selectedYear===y?'selected':''}>Year ${y}</option>`).join('')}</select></div>
   ${SLOT_IDS.map(id=>{const s=state.slots[id],st=calcStats(id,selectedYear);return `<div class="row between" style="padding:6px 0;border-top:1px solid var(--border)"><div><b>${esc(s.name)}</b> ${s.isVacant?'<span class="badge b-PH">VACANT</span>':''} <span class="muted">(Pts: <b>${st.points}</b>, L-${selectedYear}: <b>${st.leaves}</b>)</span></div><div class="row"><button class="btn btn-sec btn-xs" onclick="openSlotPassbook('${id}')">Ledger</button><button class="btn btn-sec btn-sm" onclick="openSlotEdit('${id}')">Edit Slot</button></div></div>`;}).join('')}
- </div>`:''}
+ </div>
  <div class="card"><h2>💾 Backup &amp; Restore</h2><p class="muted">Full JSON backup download karo ya restore karo.</p>
-  <div class="row">${isMaster()?`<button class="btn btn-sm" onclick="downloadBackup()">⬇️ Download Backup</button><button class="btn btn-sec btn-sm" onclick="document.getElementById('restoreFile').click()">⬆️ Restore Backup</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"/>`:''}</div></div>
+  <div class="row"><button class="btn btn-sm" onclick="downloadBackup()">⬇️ Download Backup</button><button class="btn btn-sec btn-sm" onclick="document.getElementById('restoreFile').click()">⬆️ Restore Backup</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"/></div></div>`:''}
  <div class="card"><h2>🔥 Firebase &amp; Refresh</h2><div class="muted">Status: <b>${esc(fbStatusMsg)}</b></div>
   <div class="row" style="margin-top:8px"><button class="btn btn-sec btn-sm" onclick="openFbModal()">Firebase Config</button><button class="btn btn-amber btn-sm" onclick="forceClearCache()">🧹 Clear Cache &amp; Reload</button></div></div>
  <div class="card"><h2>🕒 Audit Log (Last 25)</h2>${audits.length?audits.map(a=>`<div class="muted" style="padding:4px 0;border-top:1px solid var(--border)"><b>${esc(a.by)}:</b> ${esc(a.action)} <span style="font-size:10px">(${esc(a.time||'')})</span></div>`).join(''):'<div class="muted">Koi audit entry nahi</div>'}</div>`;
@@ -1438,10 +1471,7 @@ function render(){
  const app=$('app');if(!app)return;
  if(!savedUser){app.innerHTML=renderLoginGate();updateSyncUI();return;}
  if(tab==='today')app.innerHTML=renderToday();
- else if(tab==='register'){
-  app.innerHTML=renderRegister();
-  if(regMonth===todayStr().slice(0,7))setTimeout(()=>{const el=$('todayRow');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},80);
- }
+ else if(tab==='register')app.innerHTML=renderRegister();
  else if(tab==='festivals')app.innerHTML=renderFestivals();
  else if(tab==='mera')app.innerHTML=renderMera();
  else app.innerHTML=renderMaster();
