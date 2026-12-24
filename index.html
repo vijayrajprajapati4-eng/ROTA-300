@@ -13,7 +13,7 @@
 body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding-bottom:78px;font-size:14px}
 header{position:sticky;top:0;z-index:30;background:#0f172aee;backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .brand{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
-.status-pill{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600;background:#1e293b;border:1px solid var(--border)}
+.status-pill{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600;background:#1e293b;border:1px solid var(--border);cursor:pointer}
 .st-live{color:var(--green);border-color:#22c55e55}.st-off{color:var(--amber);border-color:#f59e0b55}
 .user-btn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
 main{padding:12px;max-width:1360px;margin:0 auto}
@@ -103,7 +103,7 @@ td.dim-cell{opacity:.3}
 </head>
 <body>
 <header>
-  <div class="brand"><span>📋 Shift Rota</span><span class="status-pill st-off" id="syncPill">📡 Offline</span></div>
+  <div class="brand"><span>📋 Shift Rota</span><span class="status-pill st-off" id="syncPill" onclick="alert('Sync Status: '+fbStatusMsg)">📡 Offline</span></div>
   <div class="row">
     <button id="undoBtn" class="btn btn-sec btn-xs" style="display:none" onclick="performUndo()">↩️ Undo</button>
     <button class="user-btn" onclick="openAccountModal()">👤 <span id="userLabel">Login</span></button>
@@ -132,7 +132,6 @@ const CYCLE_21=['A','A','A','A','A','A','OFF','C','C','C','C','C','C','OFF','B',
 const CYCLE_LABELS=['A (Day 1)','A (Day 2)','A (Day 3)','A (Day 4)','A (Day 5)','A (Day 6)','OFF (after A)','C (Day 1)','C (Day 2)','C (Day 3)','C (Day 4)','C (Day 5)','C (Day 6)','OFF (after C)','B (Day 1)','B (Day 2)','B (Day 3)','B (Day 4)','B (Day 5)','B (Day 6)','OFF (after B)'];
 const SHIFT_TIMES={A:{label:'06:00 - 14:00',start:'060000',end:'140000',nextDay:false},B:{label:'14:00 - 22:00',start:'140000',end:'220000',nextDay:false},C:{label:'22:00 - 06:00',start:'220000',end:'060000',nextDay:true}};
 const AREAS=['A-100','A-200','A-FB-1','BREAKER'];
-/* Area Movement arrows */
 const AREA_IN_ICON='⬅️';
 const AREA_OUT_ICON='➡️';
 const SLOT_IDS=['s1','s2','s3','s4','s5','s6','s7'];
@@ -145,10 +144,1425 @@ const DEFAULT_SLOTS={
  s6:{id:'s6',name:'Sonu',cycleOffset:17,openingPoints:777,openingLeaves:3,openingYear:2026,isVacant:false},
  s7:{id:'s7',name:'Vijay',cycleOffset:2,openingPoints:246,openingLeaves:47,openingYear:2026,isVacant:false}
 };
-/* Har column ka alag light colour */
 const SLOT_COL={
  s1:{head:'#bae6fd',bg:'#e0f2fe',off:'#f0f9ff'},
  s2:{head:'#bbf7d0',bg:'#dcfce7',off:'#f0fdf4'},
  s3:{head:'#fbcfe8',bg:'#fce7f3',off:'#fdf2f8'},
  s4:{head:'#fef08a',bg:'#fef9c3',off:'#fefce8'},
- 
+ s5:{head:'#fed7aa',bg:'#ffedd5',off:'#fff7ed'},
+ s6:{head:'#ddd6fe',bg:'#ede9fe',off:'#f5f3ff'},
+ s7:{head:'#99f6e4',bg:'#ccfbf1',off:'#f0fdfa'}
+};
+const AREA_COL=[{head:'#c7d2fe',bg:'#e0e7ff'},{head:'#a5f3fc',bg:'#cffafe'},{head:'#f5d0fe',bg:'#fae8ff'},{head:'#d9f99d',bg:'#ecfccb'}];
+/* ================= STATE ================= */
+function freshState(){return{slots:JSON.parse(JSON.stringify(DEFAULT_SLOTS)),meta:{masterId:'s7',editorIds:['s1','s2'],notice:''},days:{},festivals:{},requests:{},audit:{}};}
+let state=freshState();
+let pendingOps=JSON.parse(localStorage.getItem('rota_pending_ops')||'[]');
+let localAckAlerts=JSON.parse(localStorage.getItem('rota_ack_alerts')||'{}');
+let savedUser=null;
+let fbConfig=JSON.parse(localStorage.getItem('rota_fb_config')||'null')||DEFAULT_FIREBASE_CONFIG;
+let tab='today',selDate=todayStr(),regMonth=selDate.slice(0,7),calSyncMonth=regMonth,regFilter='ALL',selectedYear=Number(selDate.slice(0,4));
+let showAckedAlerts=false,areaDraft={},db=null,auth=null,authReady=false,dbListenerAttached=false,isOnlineConnected=false,fbStatusMsg='Connecting...',loginErrorMsg='',loginBusy=false,lastUndo=null;
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const nm=id=>state.slots[id]?.name||id;
+/* ================= HELPERS ================= */
+function toast(m){const t=$('toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2800);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function todayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function addDays(ds,n){const[y,m,d]=ds.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10);}
+function diffDays(a,b){const[y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number);return Math.floor((Date.UTC(y1,m1-1,d1)-Date.UTC(y2,m2-1,d2))/86400000);}
+function fmtDate(d){const[y,m,day]=d.split('-');const n=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];return `${day}/${m} (${n[new Date(Date.UTC(+y,+m-1,+day)).getUTCDay()]})`;}
+function fmtFullDate(d){const[y,m,day]=d.split('-');const n=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${day} ${mo[+m-1]} ${y} (${n[new Date(Date.UTC(+y,+m-1,+day)).getUTCDay()]})`;}
+function fmtReqRange(r){return r.toDate&&r.toDate!==r.date?`${fmtDate(r.date)} → ${fmtDate(r.toDate)}`:fmtDate(r.date);}
+function fmtMonthName(ym){const[y,m]=ym.split('-').map(Number);const mo=['January','February','March','April','May','June','July','August','September','October','November','December'];return `${mo[(m-1)%12]} ${y}`;}
+function isSunday(d){const[y,m,day]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,day)).getUTCDay()===0;}
+function toArr(v){
+ if(!v)return[];
+ if(Array.isArray(v))return v;
+ if(typeof v==='object')return Object.keys(v).sort((a,b)=>Number(a)-Number(b)).map(k=>v[k]);
+ return[v];
+}
+function parseAreaItem(x){
+ if(!x)return null;
+ if(typeof x==='object'){
+  const name=String(x.name||'').trim();
+  const sh=String(x.shift||'').toUpperCase();
+  const shift=['A','B','C'].includes(sh)?sh:'';
+  return name?{name,shift}:null;
+ }
+ const s=String(x).trim();
+ if(!s)return null;
+ const m=s.match(/^(.+?)\s*\(([ABC])\)\s*$/i);
+ if(m)return{name:m[1].trim(),shift:m[2].toUpperCase()};
+ return{name:s,shift:''};
+}
+function areaItemText(x){
+ const it=parseAreaItem(x);
+ if(!it)return'';
+ return it.shift?`${it.name} (${it.shift})`:it.name;
+}
+function normalizeArea(v){
+ if(!v)return{ins:[],outs:[]};
+ const rawIn=v.ins!==undefined?toArr(v.ins):(v.in?[v.in]:[]);
+ const rawOut=v.outs!==undefined?toArr(v.outs):(v.out?[v.out]:[]);
+ return{ins:rawIn.map(parseAreaItem).filter(Boolean),outs:rawOut.map(parseAreaItem).filter(Boolean)};
+}
+function getBaseShift(id,ds){const s=state.slots[id];if(!s)return 'OFF';if(s.baseOverrides&&s.baseOverrides[ds])return s.baseOverrides[ds];let ref=CYCLE_REF_DATE,idx=Number(s.cycleOffset)||0;if(s.checkpoints){const cps=Object.keys(s.checkpoints).filter(d=>d<=ds).sort();if(cps.length){const l=cps[cps.length-1];ref=l;idx=Number(s.checkpoints[l])||0;}}return CYCLE_21[((idx+diffDays(ds,ref))%21+21)%21];}
+function isBaseOverridden(id,ds){const s=state.slots[id];return !!(s&&((s.baseOverrides&&s.baseOverrides[ds])||(s.checkpoints&&s.checkpoints[ds]!==undefined)));}
+function getDay(ds){return state.days[ds]||{isPH:false,entries:{},areas:{},ackAlerts:{}};}
+function entryOf(id,ds){const v=state.days[ds]?.entries?.[id];return v?clone(v):{};}
+function getEffectiveShift(id,ds){const e=getDay(ds).entries?.[id]||{};if(e.leave)return e.leave==='L'?'LV':e.leave;if(e.shiftTo)return e.shiftTo;return getBaseShift(id,ds);}
+function formatCellText(id,ds){
+ const base=getBaseShift(id,ds);const e=getDay(ds).entries?.[id]||{};const ots=Array.isArray(e.ots)?e.ots:[];
+ let main=e.leave?e.leave:(e.shiftTo?`${base}->${e.shiftTo}`:base);
+ if(base==='OFF'&&!e.leave&&!e.shiftTo&&ots.length>0)main=`OFF(${ots[0].shift})`+(ots[1]?` +${ots[1].shift}`:'');
+ else if(!e.leave&&ots.length>0)main+=ots.map(o=>` +${o.shift}`).join('');
+ if(e.swapWith&&!e.leave&&state.slots[e.swapWith])main+=` ⇄ ${nm(e.swapWith)}`;
+ return{main,ots,e,base};
+}
+function cellStyle(id,ds,isToday,isPH){
+ const eff=getEffectiveShift(id,ds);const{ots,base}=formatCellText(id,ds);
+ if(eff==='LV'||eff==='L')return{bg:'#fca5a5',fg:'#7f1d1d'};
+ if(eff==='OL')return{bg:'#86efac',fg:'#14532d'};
+ if(isPH)return{bg:'#fef08a',fg:'#111827'};
+ if(isToday)return{bg:'#bfdbfe',fg:'#0c2d4d'};
+ const c=SLOT_COL[id];
+ if(state.slots[id]?.isVacant)return{bg:c.bg,fg:'#422006'};
+ if(eff==='OFF'&&!(base==='OFF'&&ots.length>0))return{bg:c.off,fg:'#64748b'};
+ return{bg:c.bg,fg:'#0f172a'};
+}
+function calcRawStats(id,ty){
+ const s=state.slots[id];if(!s)return{points:0,leaves:0};
+ let points=Number(s.openingPoints)||0;let leaves=(Number(ty)===(Number(s.openingYear)||2026))?(Number(s.openingLeaves)||0):0;
+ Object.keys(state.days).sort().forEach(d=>{
+  if(d<CYCLE_REF_DATE)return;const day=state.days[d],e=day.entries?.[id];if(!e)return;
+  if((e.leave==='LV'||e.leave==='L')&&!day.isPH){points-=8;if(Number(d.slice(0,4))===Number(ty))leaves+=1;}
+  points+=(Array.isArray(e.ots)?e.ots:[]).length*8;
+ });
+ return{points,leaves};
+}
+function calcStats(id,ty){const s=state.slots[id];if(!s)return{points:0,leaves:0};const r=calcRawStats(id,ty);return{points:r.points+(Number(s.pointsAdj)||0),leaves:r.leaves+(Number(s.leavesAdj?.[ty])||0)};}
+function getSlotLedger(id,ty){
+ const s=state.slots[id];if(!s)return[];
+ const rows=[{date:`${Number(s.openingYear)||2026} Opening`,desc:'Opening Balance',ptsDelta:Number(s.openingPoints)||0,lvDelta:(Number(ty)===(Number(s.openingYear)||2026))?(Number(s.openingLeaves)||0):0}];
+ if(Number(s.pointsAdj)||Number(s.leavesAdj?.[ty]))rows.push({date:'Manual Adj.',desc:'Master Direct Adjustment',ptsDelta:Number(s.pointsAdj)||0,lvDelta:Number(s.leavesAdj?.[ty])||0});
+ Object.keys(state.days).sort().forEach(d=>{
+  if(d<CYCLE_REF_DATE||Number(d.slice(0,4))!==Number(ty))return;
+  const day=state.days[d],e=day.entries?.[id];if(!e)return;
+  let ptsDelta=(Array.isArray(e.ots)?e.ots:[]).length*8,lvDelta=0;const tags=[];
+  if(e.leave==='LV'||e.leave==='L'){if(day.isPH)tags.push('LV on PH (0 pts, 0 leave)');else{ptsDelta-=8;lvDelta+=1;tags.push('LV (-8 pts, +1 leave)');}}
+  else if(e.leave==='OL')tags.push('OL (0 pts, 0 leave)');
+  (Array.isArray(e.ots)?e.ots:[]).forEach(o=>tags.push(`+${o.shift} OT (${o.type}, +8 pts)`));
+  if(tags.length)rows.push({date:d,desc:tags.join(', '),ptsDelta,lvDelta});
+ });
+ return rows;
+}
+function getMonthlySummary(ym){
+ const[yr,mo]=ym.split('-').map(Number);const dim=new Date(yr,mo,0).getDate();
+ return SLOT_IDS.map(id=>{
+  const s=state.slots[id];const c={A:0,B:0,C:0,OFF:0,LV:0,OL:0,OT:0};
+  for(let d=1;d<=dim;d++){const ds=`${ym}-${String(d).padStart(2,'0')}`;const eff=getEffectiveShift(id,ds);
+   if(eff==='LV'||eff==='L')c.LV++;else if(eff==='OL')c.OL++;else if(c[eff]!==undefined)c[eff]++;
+   c.OT+=(getDay(ds).entries?.[id]?.ots||[]).length;}
+  const st=calcStats(id,yr);
+  return{id,name:s.name,isVacant:s.isVacant,...c,points:st.points,leaves:st.leaves};
+ });
+}
+function getDateAlerts(ds){
+ const day=getDay(ds);const counts={A:0,B:0,C:0};
+ SLOT_IDS.forEach(id=>{const s=state.slots[id];if(!s||s.isVacant)return;const eff=getEffectiveShift(id,ds);if(counts[eff]!==undefined)counts[eff]++;(day.entries?.[id]?.ots||[]).forEach(o=>{if(counts[o.shift]!==undefined)counts[o.shift]++;});});
+ AREAS.forEach(a=>{
+  const na=normalizeArea(day.areas?.[a]);
+  na.ins.forEach(it=>{if(counts[it.shift]!==undefined)counts[it.shift]++;});
+  na.outs.forEach(it=>{if(counts[it.shift]!==undefined)counts[it.shift]--;});
+ });
+ const alerts=[];
+ ['A','B','C'].forEach(sh=>{const c=Math.max(0,counts[sh]);if(c===2)return;const key=`${ds}|${sh}|${c}`;const acked=(day.ackAlerts?.[sh]===c)||!!localAckAlerts[key];
+  alerts.push({dateStr:ds,shift:sh,count:c,kind:c<2?'short':'over',ackKey:key,acked,msg:c<2?`${fmtDate(ds)} — Shift ${sh} has only ${c} staff (<2 shortage)`:`${fmtDate(ds)} — Shift ${sh} has ${c} staff (>2 excess)`});});
+ return alerts;
+}
+function getUpcomingAlerts(){const l=[];for(let i=1;i<=15;i++)getDateAlerts(addDays(todayStr(),i)).forEach(a=>l.push(a));return l;}
+function ackAlert(ds,shift,count){
+ const key=`${ds}|${shift}|${count}`;localAckAlerts[key]=true;localStorage.setItem('rota_ack_alerts',JSON.stringify(localAckAlerts));
+ if(canEdit())queueWrite(`days/${ds}/ackAlerts/${shift}`,count);
+ render();
+}
+function ackAllAlerts(list){
+ list.forEach(a=>{localAckAlerts[a.ackKey]=true;if(canEdit())queueWrite(`days/${a.dateStr}/ackAlerts/${a.shift}`,a.count);});
+ localStorage.setItem('rota_ack_alerts',JSON.stringify(localAckAlerts));render();
+}
+function ackAllByScope(scope){const l=scope==='today'?getDateAlerts(selDate).filter(a=>!a.acked):getUpcomingAlerts().filter(a=>!a.acked);ackAllAlerts(l);}
+/* ================= SHIFT PLANNING ================= */
+const K=(ds,id)=>ds+'|'+id;
+function cleanEntry(e){
+ if(!e)return null;
+ if(!e.leave&&!e.shiftTo&&!e.swapWith&&!e.noOt&&!e.note&&!(e.ots&&e.ots.length))return null;
+ return e;
+}
+function norm(id,ds,sh){return (!sh||sh===getBaseShift(id,ds))?'':sh;}
+function getPlanned(ds,id,P){
+ const k=K(ds,id);
+ if(Object.prototype.hasOwnProperty.call(P,k))return P[k]?clone(P[k]):{};
+ return entryOf(id,ds);
+}
+function setPlanned(ds,id,e,P){P[K(ds,id)]=cleanEntry(e);}
+function effPlanned(ds,id,P){
+ const e=getPlanned(ds,id,P);
+ if(e.leave)return e.leave==='L'?'LV':e.leave;
+ return e.shiftTo||getBaseShift(id,ds);
+}
+function unlinkPlanned(ds,other,me,P){
+ const o=getPlanned(ds,other,P);
+ if(o.swapWith===me){o.swapWith='';o.shiftTo='';setPlanned(ds,other,o,P);}
+}
+function planChange(ds,id,entry,partner,P){
+ const cur=getPlanned(ds,id,P);
+ const oldP=cur.swapWith||'';
+ let e=entry?clone(entry):null;
+ if(e){e.ots=Array.isArray(e.ots)?e.ots:[];}
+ if(e&&e.leave&&partner)return 'Leave ke saath shift exchange nahi ho sakta. Ek hatao.';
+ if(e&&e.leave)e.shiftTo='';
+ if(!partner){
+  if(oldP)unlinkPlanned(ds,oldP,id,P);
+  if(e){e.swapWith='';if(!e.leave)e.shiftTo=norm(id,ds,e.shiftTo||'');}
+  setPlanned(ds,id,e,P);
+  return null;
+ }
+ if(partner===id)return 'Same member ke saath exchange nahi ho sakta.';
+ if(!state.slots[partner]||state.slots[partner].isVacant)return 'VACANT slot ke saath exchange nahi ho sakta.';
+ const pe=getPlanned(ds,partner,P);
+ if(pe.leave)return `${nm(partner)} us din leave par hai.`;
+ if(partner===oldP){
+  e=e||{};e.ots=e.ots||[];e.leave='';e.swapWith=partner;e.shiftTo=cur.shiftTo||'';
+  setPlanned(ds,id,e,P);
+  return null;
+ }
+ const eX=effPlanned(ds,id,P),eP=effPlanned(ds,partner,P);
+ if(eX===eP)return 'Dono ki shift same hai, exchange ki zarurat nahi.';
+ if(oldP)unlinkPlanned(ds,oldP,id,P);
+ if(pe.swapWith&&pe.swapWith!==id)unlinkPlanned(ds,pe.swapWith,partner,P);
+ e=e||{};e.ots=e.ots||[];e.leave='';e.swapWith=partner;e.shiftTo=norm(id,ds,eP);
+ setPlanned(ds,id,e,P);
+ const np=getPlanned(ds,partner,P);
+ np.leave='';np.swapWith=id;np.shiftTo=norm(partner,ds,eX);
+ setPlanned(ds,partner,np,P);
+ return null;
+}
+function commitPlan(P,label){
+ const keys=Object.keys(P);
+ if(!keys.length){toast('Koi change nahi hua');return;}
+ const undo=keys.map(k=>{const[ds,id]=k.split('|');const v=state.days[ds]?.entries?.[id];return{path:`days/${ds}/entries/${id}`,prev:v?clone(v):null};});
+ keys.forEach(k=>{const[ds,id]=k.split('|');const path=`days/${ds}/entries/${id}`;applyLocalPath(path,P[k]);queueWrite(path,P[k]);});
+ setUndo(label,undo);
+ const detail=keys.slice(0,30).map(k=>{const[ds,id]=k.split('|');return `${fmtDate(ds)} ${nm(id)}: ${formatCellText(id,ds).main}`;}).join('\n');
+ addAudit(label,detail);
+ toast('Saved ✅');
+}
+/* ================= AUTH / ROLE ================= */
+function isMaster(){return !!(savedUser&&savedUser.slotId===(state.meta?.masterId||'s7'));}
+function canEdit(){if(!savedUser)return false;if(isMaster())return true;return(state.meta?.editorIds||[]).includes(savedUser.slotId);}
+/* ================= STORAGE / SYNC ================= */
+function saveLocal(){if(!savedUser)return;localStorage.setItem('rota_state',JSON.stringify(state));localStorage.setItem('rota_pending_ops',JSON.stringify(pendingOps));}
+function loadLocal(){try{const raw=localStorage.getItem('rota_state');if(raw){const p=JSON.parse(raw);state={slots:{...DEFAULT_SLOTS,...(p.slots||{})},meta:{masterId:'s7',editorIds:['s1','s2'],notice:'',...(p.meta||{})},days:p.days||{},festivals:p.festivals||{},requests:p.requests||{},audit:p.audit||{}};}}catch(e){}}
+function queueWrite(path,value){pendingOps.push({path,value:value===undefined?null:value,ts:Date.now()});saveLocal();flushOps();}
+async function flushOps(){
+ if(!db||!savedUser||!isOnlineConnected||pendingOps.length===0)return;
+ while(pendingOps.length>0){
+  try{await db.ref(pendingOps[0].path).set(pendingOps[0].value);pendingOps.shift();saveLocal();}
+  catch(err){
+   fbStatusMsg='Write Error: '+err.message;
+   if(err.code==='PERMISSION_DENIED'||/permission_denied/i.test(err.message)){pendingOps.shift();saveLocal();alert('Permission denied: You do not have permission for this action.');}
+   else break;
+  }
+ }
+ updateSyncUI();
+}
+function setUndo(label,items){lastUndo={label,items};updateSyncUI();}
+function applyLocalPath(path,val){
+ const parts=path.split('/');let cur=state;
+ for(let i=0;i<parts.length-1;i++){
+  if(!cur[parts[i]]||typeof cur[parts[i]]!=='object'){if(val==null)return;cur[parts[i]]={};}
+  cur=cur[parts[i]];
+ }
+ const last=parts[parts.length-1];
+ if(val==null)delete cur[last];else cur[last]=clone(val);
+}
+function performUndo(){
+ if(!lastUndo||!canEdit())return;
+ const u=lastUndo;lastUndo=null;
+ u.items.forEach(it=>{applyLocalPath(it.path,it.prev);queueWrite(it.path,it.prev);});
+ addAudit('Undid: '+u.label,'Reverted previous change');
+ updateSyncUI();render();toast('Undone: '+u.label);
+}
+function addAudit(action,detail=''){
+ if(!savedUser)return;
+ const id='a'+Date.now()+Math.floor(Math.random()*100);
+ const entry={id,by:state.slots[savedUser.slotId]?.name||savedUser.slotId,action,detail,ts:Date.now(),time:new Date().toLocaleString('en-IN')};
+ state.audit[id]=entry;queueWrite('audit/'+id,entry);
+}
+function updateSyncUI(){
+ const pill=$('syncPill');
+ if(pill){
+  if(db&&isOnlineConnected){pill.textContent=pendingOps.length?`🔄 Syncing (${pendingOps.length})`:'🟢 Live Sync';pill.className='status-pill st-live';}
+  else{pill.textContent=pendingOps.length?`📡 Offline (${pendingOps.length} queued)`:'📡 Offline';pill.className='status-pill st-off';}
+ }
+ const u=savedUser?state.slots[savedUser.slotId]:null;
+ const ul=$('userLabel');if(ul)ul.textContent=u?`${u.name} ${isMaster()?'👑':(canEdit()?'✏️':'')}`:'Login';
+ const nav=$('bottomNav');if(nav)nav.style.display=savedUser?'grid':'none';
+ const ub=$('undoBtn');if(ub)ub.style.display=(savedUser&&canEdit()&&lastUndo)?'inline-block':'none';
+ const badge=$('navBadge');
+ if(badge){const c=(savedUser&&canEdit())?Object.values(state.requests||{}).filter(r=>r.status==='Pending').length:0;badge.style.display=c>0?'inline-block':'none';badge.textContent=c;}
+}
+function attachDbListener(){
+ if(!db||dbListenerAttached)return;dbListenerAttached=true;
+ db.ref('/').on('value',snap=>{
+  const val=snap.val();
+  if(val){
+   if(val.slots)state.slots={...DEFAULT_SLOTS,...val.slots};
+   if(val.meta)state.meta={masterId:'s7',editorIds:['s1','s2'],notice:'',...val.meta};
+   state.days=val.days||{};state.festivals=val.festivals||{};state.requests=val.requests||{};state.audit=val.audit||{};
+   saveLocal();updateSyncUI();render();
+  }else if(isMaster()){db.ref('slots').set(state.slots);db.ref('meta').set(state.meta);}
+ },err=>{fbStatusMsg='DB Rule Error: '+err.message;if(tab==='master')render();});
+}
+function detachDbListener(){if(db&&dbListenerAttached){db.ref('/').off('value');dbListenerAttached=false;}}
+function parseSlotFromEmail(email){const m=String(email||'').trim().toLowerCase().match(/^s([1-7])@rota300\.app$/);return m?'s'+m[1]:null;}
+function initFirebase(){
+ if(typeof firebase==='undefined'){authReady=true;fbStatusMsg='Firebase SDK failed to load (check internet)';updateSyncUI();render();return;}
+ if(!fbConfig){authReady=true;fbStatusMsg='Firebase Config missing';updateSyncUI();render();return;}
+ try{
+  if(!firebase.apps.length)firebase.initializeApp(fbConfig);
+  auth=firebase.auth();db=firebase.database();
+  db.ref('.info/connected').on('value',snap=>{
+   isOnlineConnected=!!snap.val();
+   fbStatusMsg=isOnlineConnected?'Connected (ROTA 300)':'Offline / Disconnected from Firebase';
+   updateSyncUI();
+   if(isOnlineConnected&&savedUser)flushOps();
+   if(savedUser&&tab==='master')render();
+  });
+  auth.onAuthStateChanged(user=>{
+   authReady=true;
+   if(user){
+    const slotId=parseSlotFromEmail(user.email);
+    if(!slotId){loginErrorMsg='This account is not part of ROTA 300 team.';auth.signOut();return;}
+    savedUser={slotId,email:user.email};
+    loadLocal();attachDbListener();
+    if(isOnlineConnected)flushOps();
+   }else{detachDbListener();savedUser=null;state=freshState();}
+   updateSyncUI();render();
+  });
+ }catch(e){authReady=true;fbStatusMsg='Init Error: '+e.message;render();}
+}
+async function forceClearCache(){
+ try{
+  if('serviceWorker'in navigator){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();}
+  if('caches'in window){for(const k of await caches.keys())await caches.delete(k);}
+ }catch(e){}
+ location.reload();
+}
+function setTab(t){
+ tab=t;
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ const el=$('nav-'+t);if(el)el.classList.add('active');
+ render();
+ if(t==='register'&&regMonth===todayStr().slice(0,7)){
+  setTimeout(scrollToTodayRow,60);
+ }
+}
+function openModal(html){$('modalBody').innerHTML=html;$('modalBg').classList.add('open');}
+function closeModal(){$('modalBg').classList.remove('open');}
+function toggleRegTools(){const el=$('regMore');if(el)el.classList.toggle('open');}
+/* ================= LOGIN / ACCOUNT ================= */
+function renderLoginGate(){
+ if(!authReady)return `<div class="card login-box"><h2>⏳ Checking Login...</h2><p class="muted">Connecting to ROTA 300...</p></div>`;
+ const opts=SLOT_IDS.map(id=>{const s=DEFAULT_SLOTS[id];const tag=id==='s7'?' (Master)':(s.isVacant?' (VACANT)':'');return `<option value="${id}">${id.toUpperCase()} — ${esc(s.name)}${tag} (${id}@rota300.app)</option>`;}).join('');
+ return `<div class="card login-box"><h2>🔐 Shift Rota Login</h2><p class="muted">Only authorized ROTA 300 team members can view or edit data.</p>${loginErrorMsg?`<div class="alert">${esc(loginErrorMsg)}</div>`:''}<label>Select Your Member Slot</label><select id="gateSlot">${opts}</select><label style="margin-top:10px">Password</label><input id="gatePass" type="password" placeholder="Enter Firebase password" onkeydown="if(event.key==='Enter')doAuthLogin()"/><button class="btn" onclick="doAuthLogin()" style="margin-top:12px;width:100%" ${loginBusy?'disabled':''}>${loginBusy?'⏳ Logging in...':'Login'}</button><div class="muted" style="margin-top:10px">Status: <b>${esc(fbStatusMsg)}</b></div></div>`;
+}
+async function doAuthLogin(){
+ if(!auth){alert('Firebase failed to load. Check internet and reload page.');return;}
+ const slotId=$('gateSlot').value,pass=$('gatePass').value;
+ if(!pass){loginErrorMsg='Password is required.';render();return;}
+ loginBusy=true;loginErrorMsg='';render();
+ try{await auth.signInWithEmailAndPassword(`${slotId}@rota300.app`,pass);loginBusy=false;}
+ catch(err){loginBusy=false;loginErrorMsg=(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'||err.code==='auth/user-not-found')?'Incorrect password or account not created for this slot.':err.message;render();}
+}
+function openAccountModal(){
+ if(!savedUser)return;const u=state.slots[savedUser.slotId];
+ openModal(`<h2>👤 Account: ${esc(u?.name||savedUser.slotId)}</h2>
+ <div class="muted" style="margin-bottom:10px">Email: <b>${esc(savedUser.email)}</b><br>Role: <b>${isMaster()?'Master Operator':canEdit()?'Rota Editor':'Viewer + Request Only'}</b></div>
+ <div class="card" style="background:#0f172a;padding:10px"><h3>🔑 Change My Login Password</h3>
+ <label>Current Password</label><input id="curPass" type="password"/>
+ <label style="margin-top:8px">New Password (min 6 characters)</label><input id="newPass1" type="password"/>
+ <label style="margin-top:8px">Confirm New Password</label><input id="newPass2" type="password"/>
+ <button class="btn btn-sm" style="margin-top:10px" onclick="changeMyPassword()">Update Password</button></div>
+ <div class="row" style="margin-top:12px"><button class="btn btn-red" onclick="doLogout()">Sign Out</button><button class="btn btn-sec" onclick="closeModal()">Close</button></div>`);
+}
+async function changeMyPassword(){
+ const cur=$('curPass').value,p1=$('newPass1').value,p2=$('newPass2').value;
+ if(!cur)return alert('Current password is required.');
+ if(!p1||p1.length<6)return alert('New password must be at least 6 characters.');
+ if(p1!==p2)return alert('New password and confirm password do not match.');
+ try{
+  await auth.currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(savedUser.email,cur));
+  await auth.currentUser.updatePassword(p1);
+  toast('Password updated successfully!');closeModal();
+ }catch(err){alert((err.code==='auth/wrong-password'||err.code==='auth/invalid-credential')?'Current password is incorrect!':'Error: '+err.message);}
+}
+async function doLogout(){
+ if(pendingOps.length>0&&!confirm(`You still have ${pendingOps.length} unsynced offline changes. Sign out anyway?`))return;
+ closeModal();localStorage.removeItem('rota_state');localStorage.removeItem('rota_pending_ops');pendingOps=[];
+ if(auth)await auth.signOut();
+}
+function openNoticeModal(){
+ if(!isMaster())return;
+ openModal(`<h2>📢 Pinned Notice Board</h2><p class="muted">Shown at the top of the Today tab for all team members.</p>
+ <label>Notice Message</label><textarea id="noticeTxt" rows="4">${esc(state.meta?.notice||'')}</textarea>
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="saveNotice()">Save Notice</button><button class="btn btn-red" onclick="clearNotice()">Clear Notice</button><button class="btn btn-sec" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveNotice(){if(!isMaster())return;const t=$('noticeTxt').value.trim();state.meta.notice=t;queueWrite('meta/notice',t);addAudit('Updated Notice Board',t);closeModal();render();}
+function clearNotice(){if(!isMaster())return;state.meta.notice='';queueWrite('meta/notice','');addAudit('Cleared Notice Board');closeModal();render();}
+/* ================= TODAY TAB ================= */
+function renderAlertsBlock(list,title){
+ const active=list.filter(a=>!a.acked),acked=list.filter(a=>a.acked);
+ if(!active.length&&!acked.length)return'';
+ return `<div class="row between" style="margin-bottom:6px;font-size:12px;color:#fca5a5"><b>${esc(title)} (${active.length})</b><button class="btn btn-sec btn-xs" onclick="ackAllByScope('${title==='Today Staffing Alerts'?'today':'upcoming'}')">✅ Acknowledge All</button></div>
+ ${active.map(a=>`<div class="alert ${a.kind==='over'?'alert-over':''}"><span>${a.kind==='over'?'⚠️':'🚨'} ${esc(a.msg)}</span><button class="btn btn-sec btn-xs" onclick="ackAlert('${a.dateStr}','${a.shift}',${a.count})">Acknowledge</button></div>`).join('')}
+ ${acked.length?`<div class="row between" style="padding:4px 0"><span class="muted">${acked.length} acknowledged alert(s)</span><button class="btn btn-sec btn-xs" onclick="showAckedAlerts=!showAckedAlerts;render()">${showAckedAlerts?'Hide':'Show'}</button></div>${showAckedAlerts?acked.map(a=>`<div class="alert ${a.kind==='over'?'alert-over':''}" style="opacity:.55"><span>✅ ${esc(a.msg)} (Acknowledged)</span></div>`).join(''):''}`:''}`;
+}
+function renderToday(){
+ const day=getDay(selDate);
+ const groups={A:[],B:[],C:[],OFF:[],LEAVE:[]};
+ const areaOutsByShift={A:[],B:[],C:[]};
+ SLOT_IDS.forEach(id=>{
+  const s=state.slots[id];const{main,ots,e}=formatCellText(id,selDate);const eff=getEffectiveShift(id,selDate);
+  const item={id,s,main,ots,e};
+  if(eff==='LV'||eff==='L'||eff==='OL')groups.LEAVE.push(item);
+  else if(groups[eff])groups[eff].push(item);
+  else groups.OFF.push(item);
+  ots.forEach(o=>{if(groups[o.shift])groups[o.shift].push({id,s,main:`OT (${o.type})`,ots:[],e,isOt:true});});
+ });
+ AREAS.forEach(a=>{
+  const na=normalizeArea(day.areas?.[a]);
+  na.ins.forEach(it=>{
+   if(groups[it.shift])groups[it.shift].push({id:null,s:{name:it.name,isVacant:false},main:`${AREA_IN_ICON} Area IN (${a})`,ots:[],e:{},isAreaIn:true});
+  });
+  na.outs.forEach(it=>{
+   if(areaOutsByShift[it.shift])areaOutsByShift[it.shift].push({name:it.name,area:a});
+  });
+ });
+ const todayAlerts=getDateAlerts(selDate),upAlerts=getUpcomingAlerts();
+ const areaHtml=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return'';return `<div class="chip"><b>${a}:</b> ${na.ins.map(x=>`<span class="ar-in">${AREA_IN_ICON} ${esc(areaItemText(x))}</span>`).join(', ')} ${na.outs.map(x=>`<span class="ar-out">${AREA_OUT_ICON} ${esc(areaItemText(x))}</span>`).join(', ')}</div>`;}).filter(Boolean).join(' ');
+ const notice=(state.meta?.notice||'').trim();
+ const festsToday=Object.values(state.festivals||{}).filter(f=>f.date===selDate);
+ return `${notice||isMaster()?`<div class="notice-box"><div class="row between"><b style="color:#7dd3fc">📢 Notice Board</b>${isMaster()?`<button class="btn btn-sec btn-xs" onclick="openNoticeModal()">${notice?'✏️ Edit Notice':'➕ Add Notice'}</button>`:''}</div>${notice?`<div style="margin-top:6px;white-space:pre-wrap">${esc(notice)}</div>`:''}</div>`:''}
+ <div class="card"><div class="row between">
+  <div class="row"><button class="btn btn-sec btn-sm" onclick="selDate=addDays(selDate,-1);render()">◀️</button><input type="date" value="${selDate}" onchange="selDate=this.value;render()" style="width:auto"/><button class="btn btn-sec btn-sm" onclick="selDate=addDays(selDate,1);render()">▶️</button><button class="btn btn-sec btn-sm" onclick="selDate=todayStr();render()">Today</button></div>
+  <div class="row">${day.isPH?'<span class="badge b-PH">PUBLIC HOLIDAY</span>':''}${festsToday.map(f=>`<span class="badge b-OFF">🎉 ${esc(f.name)}</span>`).join('')}${isMaster()?`<button class="btn btn-yellow btn-sm" onclick="togglePH('${selDate}',true)">${day.isPH?'Remove PH':'Mark PH'}</button>`:''}</div>
+ </div>
+ <div class="row" style="margin-top:10px">${canEdit()?`<button class="btn btn-sm" onclick="openBulkModal()">📆 Bulk Leave</button>`:''}${canEdit()?`<button class="btn btn-sec btn-sm" onclick="openSwapModal()">🔀 Swap</button>`:''}<button class="btn btn-green btn-sm" onclick="shareWhatsApp('${selDate}')">💬 Today WA</button><button class="btn btn-green btn-sm" onclick="shareWhatsApp('${addDays(selDate,1)}')">💬 Tomorrow WA</button><button class="btn btn-purple btn-sm" onclick="shareDayPhoto('${selDate}')">📸 Today Photo</button><button class="btn btn-purple btn-sm" onclick="shareDayPhoto('${addDays(selDate,1)}')">📸 Tomorrow Photo</button></div>
+ </div>
+ ${renderAlertsBlock(todayAlerts,'Today Staffing Alerts')}
+ ${['A','B','C','OFF','LEAVE'].map(g=>{
+  const outs=areaOutsByShift[g]||[];
+  const effTotal=Math.max(0,groups[g].filter(x=>!x.s.isVacant).length-outs.length);
+  const countLabel=(g==='A'||g==='B'||g==='C')?`${effTotal} staff${outs.length?' (-'+outs.length+' Area OUT)':''}`:`${groups[g].length} staff`;
+  return `<div class="card"><div class="row between" style="margin-bottom:6px"><h2><span class="badge b-${g==='LEAVE'?'LV':g}">${g==='LEAVE'?'Leave (LV/OL)':g==='OFF'?'Weekly OFF':'Shift '+g+' ('+SHIFT_TIMES[g].label+')'}</span></h2><span class="muted">${countLabel}</span></div>
+ ${groups[g].length?groups[g].map(x=>`<div class="row between" style="padding:6px 0;border-top:1px solid var(--border)"><div><b style="${x.s.isVacant?'color:#fde047':(x.isAreaIn?'color:#4ade80':'')}">${esc(x.s.name)}</b> ${x.s.isVacant?'<span class="badge b-PH">VACANT</span>':''} ${x.isOt?`<span class="ot-txt">${esc(x.main)}</span>`:(x.isAreaIn?`<span class="ar-in" style="color:#4ade80">${esc(x.main)}</span>`:`<span class="muted">(${esc(x.main)})</span>`)} ${x.e.noOt?'<span class="badge b-NOOT">NO OT</span>':''} ${x.e.note?`<div class="muted">📝 ${esc(x.e.note)}</div>`:''}</div>${canEdit()?(x.id?`<button class="btn btn-sec btn-sm" onclick="openEditCell('${x.id}','${selDate}')">Edit</button>`:`<button class="btn btn-sec btn-sm" onclick="openEditAreas('${selDate}')">Areas</button>`):''}</div>`).join(''):(outs.length?'':'<p class="muted">None</p>')}
+ ${outs.map(o=>`<div class="row between" style="padding:6px 0;border-top:1px solid var(--border)"><div><b style="color:#fcd34d">${esc(o.name)}</b> <span class="ar-out" style="color:#fcd34d">${AREA_OUT_ICON} Area OUT (${esc(o.area)}) [-1]</span></div>${canEdit()?`<button class="btn btn-sec btn-sm" onclick="openEditAreas('${selDate}')">Areas</button>`:''}</div>`).join('')}
+ </div>`;
+ }).join('')}
+ <div class="card"><div class="row between" style="margin-bottom:6px"><h2>🏭 Area Movement</h2>${canEdit()?`<button class="btn btn-sec btn-sm" onclick="openEditAreas('${selDate}')">Edit Areas</button>`:''}</div><div class="row">${areaHtml||'<span class="muted">No area movement entries</span>'}</div></div>
+ ${upAlerts.length?`<div class="card"><h2>🔔 Upcoming 15-Day Staffing Alerts (&lt;2 or &gt;2)</h2>${renderAlertsBlock(upAlerts,'Next 15 Days')}</div>`:''}`;
+}
+function shareWhatsApp(ds){
+ const day=getDay(ds);
+ let txt=`*Shift Rota - ${fmtDate(ds)}*${day.isPH?' (PH)':''}\n`;
+ ['A','B','C','OFF'].forEach(sh=>{
+  const names=[];
+  SLOT_IDS.forEach(id=>{const eff=getEffectiveShift(id,ds);const e=day.entries?.[id]||{};const s=state.slots[id];
+   if(eff===sh)names.push(s.name+(e.noOt?' [NO OT]':'')+(e.swapWith?` (⇄ ${nm(e.swapWith)})`:''));
+   (e.ots||[]).forEach(o=>{if(o.shift===sh)names.push(`${s.name} (+OT ${o.type})`);});});
+  AREAS.forEach(a=>{
+   const na=normalizeArea(day.areas?.[a]);
+   na.ins.forEach(it=>{if(it.shift===sh)names.push(`${it.name} (+${a} IN)`);});
+   na.outs.forEach(it=>{if(it.shift===sh)names.push(`${it.name} (-${a} OUT)`);});
+  });
+  txt+=`\n*${sh}:* ${names.length?names.join(', '):'-'}`;
+ });
+ const lvs=SLOT_IDS.filter(id=>['LV','L','OL'].includes(getEffectiveShift(id,ds))).map(id=>`${nm(id)} (${getEffectiveShift(id,ds)})`);
+ if(lvs.length)txt+=`\n*Leave:* ${lvs.join(', ')}`;
+ const areaLines=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return'';return `${a}: ${na.ins.length?`IN[${na.ins.map(areaItemText).join(', ')}] `:''}${na.outs.length?`OUT[${na.outs.map(areaItemText).join(', ')}]`:''}`;}).filter(Boolean);
+ if(areaLines.length)txt+=`\n\n*Areas:*\n`+areaLines.join('\n');
+ window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+function shareOrDownloadPng(canvas,fileName,titleText){
+ canvas.toBlob(async blob=>{
+  if(!blob){alert('Could not generate PNG image.');return;}
+  try{
+   const file=new File([blob],fileName,{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:titleText,text:titleText});return;}
+  }catch(err){if(err&&err.name==='AbortError')return;}
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  alert('Photo saved as '+fileName+'. You can now attach and send it on WhatsApp!');
+ },'image/png');
+}
+function drawRoundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function shareDayPhoto(ds){
+ const day=getDay(ds);const groups={A:[],B:[],C:[],OFF:[],LEAVE:[]};
+ const outCount={A:0,B:0,C:0};
+ SLOT_IDS.forEach(id=>{
+  const s=state.slots[id];const{main,ots,e}=formatCellText(id,ds);const eff=getEffectiveShift(id,ds);
+  const tags=[];if(e.noOt)tags.push('NO OT');if(e.note)tags.push(e.note);
+  const label=`${s.name} (${main})${tags.length?' ['+tags.join(' | ')+']':''}`;
+  if(eff==='LV'||eff==='L'||eff==='OL')groups.LEAVE.push({text:label});
+  else if(groups[eff])groups[eff].push({text:label,vac:!!s.isVacant});
+  else groups.OFF.push({text:label,vac:!!s.isVacant});
+  ots.forEach(o=>{if(groups[o.shift])groups[o.shift].push({text:`${s.name} (+OT ${o.type})`,ot:true});});
+ });
+ AREAS.forEach(a=>{
+  const na=normalizeArea(day.areas?.[a]);
+  na.ins.forEach(it=>{if(groups[it.shift])groups[it.shift].push({text:`${it.name} (+Area IN ${a})`,ot:true});});
+  na.outs.forEach(it=>{if(groups[it.shift]){outCount[it.shift]++;groups[it.shift].push({text:`${it.name} (-Area OUT ${a})`,out:true});}});
+ });
+ const areaLines=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return null;const p=[];if(na.ins.length)p.push('IN: '+na.ins.map(areaItemText).join(', '));if(na.outs.length)p.push('OUT: '+na.outs.map(areaItemText).join(', '));return `${a} -> ${p.join(' | ')}`;}).filter(Boolean);
+ const notice=(state.meta?.notice||'').trim();
+ const festsToday=Object.values(state.festivals||{}).filter(f=>f.date===ds).map(f=>f.name);
+ const W=1080;let totalH=150;if(notice)totalH+=78;
+ const boxes=[{sh:'A',title:'SHIFT A (06:00 - 14:00)',bg:'#334155',items:groups.A},{sh:'B',title:'SHIFT B (14:00 - 22:00)',bg:'#334155',items:groups.B},{sh:'C',title:'SHIFT C (22:00 - 06:00)',bg:'#334155',items:groups.C},{sh:'OFF',title:'WEEKLY OFF',bg:'#334155',items:groups.OFF},{sh:'LV',title:'LEAVE (LV / OL)',bg:'#991b1b',items:groups.LEAVE}];
+ boxes.forEach(b=>{b.h=56+Math.max(1,b.items.length)*36+14;totalH+=b.h+16;});
+ const areaBoxH=56+Math.max(1,areaLines.length)*34+14;totalH+=areaBoxH+54;
+ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=totalH;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#0f172a';ctx.fillRect(0,0,W,totalH);
+ ctx.fillStyle=day.isPH?'#fde047':'#5eead4';drawRoundRect(ctx,28,24,W-56,98,16);ctx.fill();
+ ctx.fillStyle='#0f172a';ctx.font='bold 38px system-ui, sans-serif';ctx.fillText(`SHIFT ROTA — ${fmtFullDate(ds)}`,52,74);
+ ctx.font='bold 22px system-ui, sans-serif';
+ const sub=[];if(day.isPH)sub.push('PUBLIC HOLIDAY (PH)');if(festsToday.length)sub.push('FESTIVAL: '+festsToday.join(', '));if(!sub.length)sub.push('ROTA 300 • DAILY DUTY CARD');
+ ctx.fillText(sub.join(' | '),52,106);
+ let y=142;
+ if(notice){
+  ctx.fillStyle='#1e3a8a';drawRoundRect(ctx,28,y,W-56,64,12);ctx.fill();
+  ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#e0f2fe';ctx.font='bold 21px system-ui, sans-serif';
+  ctx.fillText('NOTICE: '+notice.replace(/\n+/g,' ').slice(0,78)+(notice.length>78?'...':''),48,y+40);
+  y+=80;
+ }
+ boxes.forEach(b=>{
+  ctx.fillStyle='#1e293b';drawRoundRect(ctx,28,y,W-56,b.h,14);ctx.fill();
+  ctx.fillStyle=b.bg;drawRoundRect(ctx,28,y,W-56,46,14);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.font='bold 23px system-ui, sans-serif';ctx.fillText(b.title,48,y+31);
+  const netCnt=(['A','B','C'].includes(b.sh))?Math.max(0,b.items.filter(x=>!x.vac&&!x.out).length-(outCount[b.sh]||0)):b.items.length;
+  ctx.textAlign='right';ctx.fillStyle='#e2e8f0';ctx.font='bold 20px system-ui, sans-serif';ctx.fillText(`${netCnt} staff`,W-48,y+31);ctx.textAlign='left';
+  let iy=y+78;
+  if(!b.items.length){ctx.fillStyle='#94a3b8';ctx.font='22px system-ui, sans-serif';ctx.fillText('None',48,iy);}
+  else b.items.forEach(it=>{ctx.fillStyle=it.vac?'#fde047':(it.ot?'#86efac':(it.out?'#fcd34d':'#f8fafc'));ctx.font='bold 24px system-ui, sans-serif';ctx.fillText('• '+it.text,48,iy);iy+=36;});
+  y+=b.h+16;
+ });
+ ctx.fillStyle='#312e81';drawRoundRect(ctx,28,y,W-56,areaBoxH,14);ctx.fill();
+ ctx.fillStyle='#e0e7ff';ctx.font='bold 23px system-ui, sans-serif';ctx.fillText('AREA MOVEMENT',48,y+34);
+ let ay=y+74;
+ if(!areaLines.length){ctx.fillStyle='#c7d2fe';ctx.font='22px system-ui, sans-serif';ctx.fillText('No area movement entries',48,ay);}
+ else areaLines.forEach(l=>{ctx.fillStyle='#ffffff';ctx.font='bold 22px system-ui, sans-serif';ctx.fillText(l,48,ay);ay+=34;});
+ y+=areaBoxH+18;
+ ctx.fillStyle='#64748b';ctx.font='18px system-ui, sans-serif';ctx.fillText('Generated: '+new Date().toLocaleString('en-IN'),32,y+16);
+ shareOrDownloadPng(canvas,`Shift-Rota-${ds}.png`,`Shift Rota - ${fmtFullDate(ds)}`);
+}
+/* ================= REGISTER TAB ================= */
+function scrollToTodayRow(){
+ const wrap=$('regTableWrap'),row=$('todayRow');
+ if(!wrap||!row)return;
+ const hdr=document.querySelector('header');
+ const hdrH=hdr?hdr.offsetHeight:50;
+ const wRect=wrap.getBoundingClientRect();
+ if(wRect.top<hdrH||wRect.top>window.innerHeight*0.6){
+  window.scrollTo({top:Math.max(0,window.scrollY+wRect.top-hdrH-8),behavior:'smooth'});
+ }
+ const thead=wrap.querySelector('thead');
+ const thH=thead?thead.offsetHeight:48;
+ const rRect=row.getBoundingClientRect();
+ const target=Math.max(0,wrap.scrollTop+(rRect.top-wRect.top)-thH-6);
+ try{wrap.scrollTo({top:target,behavior:'smooth'});}catch(e){wrap.scrollTop=target;}
+}
+function jumpToToday(){
+ selDate=todayStr();
+ regMonth=selDate.slice(0,7);
+ regFilter='ALL';
+ render();
+ setTimeout(scrollToTodayRow,60);
+}
+function renderRegister(){
+ const[yr,mo]=regMonth.split('-').map(Number);
+ const dim=new Date(yr,mo,0).getDate();const today=todayStr();
+ const headers=SLOT_IDS.map(id=>{
+  const s=state.slots[id],st=calcStats(id,yr);
+  const click=isMaster()?`onclick="openSlotEdit('${id}')"`:'';
+  return `<th class="th-name" ${click} style="background:${SLOT_COL[id].head}"><div class="sub-num">${st.points} / ${st.leaves}</div><div>${esc(s.name)}${s.isVacant?'<span class="vac-tag">VAC</span>':''}</div></th>`;
+ }).join('');
+ const areaHead=AREAS.map((a,i)=>`<th style="background:${AREA_COL[i].head}">${a}</th>`).join('');
+ let rows='';
+ for(let d=1;d<=dim;d++){
+  const ds=`${regMonth}-${String(d).padStart(2,'0')}`;
+  const day=getDay(ds);const isPH=!!day.isPH,isT=ds===today,sun=isSunday(ds);
+  if(regFilter==='OT_LV'){
+   const hasAny=SLOT_IDS.some(id=>{const e=day.entries?.[id];return e&&(e.leave||(e.ots&&e.ots.length)||e.shiftTo||e.noOt||e.swapWith);});
+   if(!hasAny&&!isPH)continue;
+  }
+  const cells=SLOT_IDS.map(id=>{
+   const{main,ots,e}=formatCellText(id,ds);const eff=getEffectiveShift(id,ds);
+   const st=cellStyle(id,ds,isT,isPH);
+   const otInfo=ots.map(o=>o.type).join(',');
+   let dimCls='';
+   if(regFilter==='MINE'&&savedUser&&id!==savedUser.slotId)dimCls=' dim-cell';
+   else if(['A','B','C'].includes(regFilter)){if(eff!==regFilter&&!ots.some(o=>o.shift===regFilter))dimCls=' dim-cell';}
+   return `<td class="cell-click${dimCls}" style="background:${st.bg};color:${st.fg}" onclick="openEditCell('${id}','${ds}')"><div><b>${esc(main)}</b></div>${isBaseOverridden(id,ds)?'<span class="base-ovr-dot">⚠️BASE</span>':''}${otInfo?`<div class="ot-txt">${esc(otInfo)}</div>`:''}${e.noOt?'<div><span class="badge b-NOOT">NO OT</span></div>':''}${e.note?`<div class="note-dot" title="${esc(e.note)}">📝</div>`:''}</td>`;
+  }).join('');
+  const areaCells=AREAS.map((a,i)=>{
+   const na=normalizeArea(day.areas?.[a]);
+   const bg=isPH?'#fef08a':(isT?'#dbeafe':AREA_COL[i].bg);
+   return `<td class="cell-click" style="background:${bg}" onclick="openEditAreas('${ds}')">${na.ins.map(x=>`<div class="ar-in">${AREA_IN_ICON} ${esc(areaItemText(x))}</div>`).join('')}${na.outs.map(x=>`<div class="ar-out">${AREA_OUT_ICON} ${esc(areaItemText(x))}</div>`).join('')}</td>`;
+  }).join('');
+  const dateBg=isPH?'#fef08a':(isT?'#93c5fd':(sun?'#fde2e4':'#e2e8f0'));
+  rows+=`<tr id="${isT?'todayRow':''}"><td class="col-date" style="background:${dateBg}" ${isMaster()?`onclick="togglePH('${ds}')"`:''}><b>${fmtDate(ds)}</b>${isT?'<span class="today-pill">TODAY</span>':''}${isPH?'<span class="ph-pill">PH</span>':''}</td>${cells}${areaCells}</tr>`;
+ }
+ const summary=getMonthlySummary(regMonth);
+ return `
+ <h2 class="print-title">Shift Rota Register — ${esc(fmtMonthName(regMonth))}</h2>
+ <div class="table-wrap" id="regTableWrap"><table>
+  <thead><tr><th class="th-date" style="background:#e2e8f0">Date / Day</th>${headers}${areaHead}</tr></thead>
+  <tbody>${rows||`<tr><td colspan="12">No matching rows for this filter.</td></tr>`}</tbody>
+ </table></div>
+ <div class="card no-print" style="margin-top:12px">
+  <div class="toolbar-row">
+   <input type="month" value="${regMonth}" onchange="regMonth=this.value;render()" style="width:auto"/>
+   <button class="btn btn-sec btn-sm" onclick="jumpToToday()">📍 Today</button>
+   ${canEdit()?`<button class="btn btn-sm" onclick="openBulkModal()">📆 Bulk Leave</button>`:''}
+   ${canEdit()?`<button class="btn btn-sec btn-sm" onclick="openSwapModal()">🔀 Swap</button>`:''}
+   <button class="btn btn-purple btn-sm" onclick="shareMonthPhoto()">📸 Month Photo</button>
+   <button class="btn btn-green btn-sm" onclick="sendMonthPdf()">📤 Month PDF</button>
+   <button class="btn btn-sec btn-sm" onclick="toggleRegTools()">⋯ More</button>
+  </div>
+  <div class="more-row" id="regMore">
+   ${isMaster()?`<button class="btn btn-yellow btn-sm" onclick="openBaseRangeModal()">⚡ Base Series</button>`:''}
+   <button class="btn btn-sec btn-sm" onclick="exportMonthCsv()">📥 Export CSV</button>
+   <button class="btn btn-sec btn-sm" onclick="window.print()">🖨️ Print</button>
+  </div>
+  <div class="filter-row"><span class="muted">Filter:</span>
+   ${[['ALL','All'],['MINE','My Column'],['OT_LV','OT / Leave'],['A','Shift A'],['B','Shift B'],['C','Shift C']].map(([k,l])=>`<button class="btn btn-sec btn-xs ${regFilter===k?'btn-active':''}" onclick="regFilter='${k}';render()">${l}</button>`).join('')}
+  </div>
+  <div class="row" style="margin-top:8px;gap:6px">
+   <span class="lg" style="background:#93c5fd">TODAY</span>
+   <span class="lg" style="background:#fca5a5">LV</span>
+   <span class="lg" style="background:#86efac">OL</span>
+   <span class="lg" style="background:#fef08a">PH / VACANT</span>
+   <span class="lg" style="background:#e2e8f0">Date</span>
+  </div>
+  ${isMaster()?'<div class="muted" style="margin-top:6px">Master: Date par tap = PH | Naam par tap = Points/Leaves/Settings</div>':''}
+ </div>
+ <div class="card no-print"><h2>Monthly Summary — ${esc(fmtMonthName(regMonth))}</h2>
+  <div class="table-wrap" style="max-height:none;background:#0f172a;border-color:#334155"><table class="sum-table">
+   <thead><tr><th>Member</th><th>A</th><th>B</th><th>C</th><th>OFF</th><th>LV</th><th>OL</th><th>OT</th><th>Points</th><th>Leaves ${yr}</th></tr></thead>
+   <tbody>${summary.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.isVacant?' <span class="vac-tag">VAC</span>':''}</td><td>${m.A}</td><td>${m.B}</td><td>${m.C}</td><td>${m.OFF}</td><td>${m.LV}</td><td>${m.OL}</td><td>${m.OT}</td><td><b>${m.points}</b></td><td><b>${m.leaves}</b></td></tr>`).join('')}</tbody>
+  </table></div>
+ </div>`;
+}
+function shareMonthPhoto(){
+ const[yr,mo]=regMonth.split('-').map(Number);const dim=new Date(yr,mo,0).getDate();
+ const monthLabel=fmtMonthName(regMonth),today=todayStr();
+ const colW=[180,134,134,134,134,134,134,134,155,155,155,155],padX=24;
+ const tableW=colW.reduce((a,b)=>a+b,0),W=padX*2+tableW,titleH=92,headH=66;
+ const rows=[];let tableH=0;
+ for(let d=1;d<=dim;d++){
+  const ds=`${regMonth}-${String(d).padStart(2,'0')}`;const day=getDay(ds);const isPH=!!day.isPH,isT=ds===today;
+  let maxL=1;
+  const slotCells=SLOT_IDS.map(id=>{
+   const{main,ots,e}=formatCellText(id,ds);
+   const lines=[{txt:main,b:true}];
+   if(isBaseOverridden(id,ds))lines.push({txt:'*BASE',sm:true});
+   if(ots.length)lines.push({txt:ots.map(o=>o.type).join(','),ot:true});
+   if(e.noOt)lines.push({txt:'NO OT',no:true});
+   maxL=Math.max(maxL,lines.length);
+   return{lines,st:cellStyle(id,ds,isT,isPH)};
+  });
+  const areaCells=AREAS.map((a,i)=>{
+   const na=normalizeArea(day.areas?.[a]);const lines=[];
+   na.ins.forEach(x=>lines.push({txt:'IN '+areaItemText(x),c:'#166534'}));
+   na.outs.forEach(x=>lines.push({txt:'OUT '+areaItemText(x),c:'#92400e'}));
+   maxL=Math.max(maxL,lines.length);
+   return{lines,bg:isPH?'#fef08a':(isT?'#dbeafe':AREA_COL[i].bg)};
+  });
+  const rh=Math.max(52,18+maxL*19);tableH+=rh;
+  rows.push({ds,isPH,isT,isSun:isSunday(ds),rh,slotCells,areaCells});
+ }
+ const summary=getMonthlySummary(regMonth);
+ const sumHeadH=38,sumRowH=32;
+ const totalH=titleH+headH+tableH+44+sumHeadH+summary.length*sumRowH+60;
+ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=totalH;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,totalH);
+ ctx.fillStyle='#0f172a';ctx.font='bold 34px system-ui, sans-serif';ctx.fillText(`SHIFT ROTA REGISTER — ${monthLabel.toUpperCase()}`,padX,48);
+ ctx.fillStyle='#475569';ctx.font='bold 19px system-ui, sans-serif';ctx.fillText(`Generated: ${new Date().toLocaleDateString('en-IN')}`,padX,78);
+ const cellBox=(x,y,w,h,bg,bd='#cbd5e1')=>{ctx.fillStyle=bg;ctx.fillRect(x,y,w,h);ctx.strokeStyle=bd;ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h);};
+ const clip=(t,mw)=>{let s=String(t);if(ctx.measureText(s).width<=mw)return s;while(s.length>1&&ctx.measureText(s+'...').width>mw)s=s.slice(0,-1);return s+'...';};
+ let y=titleH,x=padX;
+ cellBox(x,y,colW[0],headH,'#e2e8f0');ctx.fillStyle='#0f172a';ctx.textAlign='center';ctx.font='bold 21px system-ui, sans-serif';ctx.fillText('Date / Day',x+colW[0]/2,y+40);x+=colW[0];
+ SLOT_IDS.forEach((id,i)=>{const w=colW[i+1];cellBox(x,y,w,headH,SLOT_COL[id].head);ctx.fillStyle='#0f172a';ctx.font='bold 21px system-ui, sans-serif';ctx.fillText(clip(nm(id)+(state.slots[id].isVacant?' (V)':''),w-10),x+w/2,y+40);x+=w;});
+ AREAS.forEach((a,i)=>{const w=colW[8+i];cellBox(x,y,w,headH,AREA_COL[i].head);ctx.fillStyle='#0f172a';ctx.font='bold 20px system-ui, sans-serif';ctx.fillText(a,x+w/2,y+40);x+=w;});
+ y+=headH;
+ rows.forEach(r=>{
+  let cx=padX;
+  const dBg=r.isPH?'#fef08a':(r.isT?'#93c5fd':(r.isSun?'#fde2e4':'#e2e8f0'));
+  cellBox(cx,y,colW[0],r.rh,dBg);ctx.fillStyle='#0f172a';ctx.font='bold 18px system-ui, sans-serif';
+  ctx.fillText(clip(fmtDate(r.ds)+(r.isT?' •TODAY':'')+(r.isPH?' [PH]':''),colW[0]-8),cx+colW[0]/2,y+r.rh/2+6);
+  cx+=colW[0];
+  r.slotCells.forEach((sc,i)=>{
+   const w=colW[i+1];
+   cellBox(cx,y,w,r.rh,sc.st.bg);
+   const sy=y+(r.rh-sc.lines.length*18)/2+14;
+   sc.lines.forEach((ln,li)=>{
+    ctx.fillStyle=ln.ot?'#15803d':ln.no?'#991b1b':ln.sm?'#92400e':sc.st.fg;
+    ctx.font=ln.b?'bold 19px system-ui, sans-serif':'bold 14px system-ui, sans-serif';
+    ctx.fillText(clip(ln.txt,w-10),cx+w/2,sy+li*18);
+   });
+   cx+=w;
+  });
+  r.areaCells.forEach((ac,i)=>{
+   const w=colW[8+i];cellBox(cx,y,w,r.rh,ac.bg);
+   if(ac.lines.length){const sy=y+(r.rh-ac.lines.length*17)/2+13;ac.lines.forEach((ln,li)=>{ctx.fillStyle=ln.c;ctx.font='bold 14px system-ui, sans-serif';ctx.fillText(clip(ln.txt,w-10),cx+w/2,sy+li*17);});}
+   cx+=w;
+  });
+  if(r.isT){ctx.strokeStyle='#0284c7';ctx.lineWidth=4;ctx.strokeRect(padX,y,tableW,r.rh);}
+  y+=r.rh;
+ });
+ y+=28;ctx.textAlign='left';ctx.fillStyle='#0f766e';ctx.font='bold 24px system-ui, sans-serif';
+ ctx.fillText(`MONTHLY SUMMARY — ${monthLabel.toUpperCase()}`,padX,y);y+=14;
+ const sumCols=[235,120,120,120,120,120,120,160,160,160];
+ const sumH=['Member','Shift A','Shift B','Shift C','OFF','LV','OL','OT Duties','Total Points',`Leaves (${yr})`];
+ ctx.textAlign='center';let sx=padX;
+ sumH.forEach((h,i)=>{cellBox(sx,y,sumCols[i],sumHeadH,'#e2e8f0');ctx.fillStyle='#0f172a';ctx.font='bold 17px system-ui, sans-serif';ctx.fillText(h,sx+sumCols[i]/2,y+25);sx+=sumCols[i];});
+ y+=sumHeadH;
+ summary.forEach(m=>{
+  sx=padX;
+  const vals=[m.name+(m.isVacant?' (VAC)':''),m.A,m.B,m.C,m.OFF,m.LV,m.OL,m.OT,m.points,m.leaves];
+  vals.forEach((v,i)=>{cellBox(sx,y,sumCols[i],sumRowH,'#f8fafc');ctx.fillStyle='#0f172a';ctx.font=(i===0||i>=8)?'bold 17px system-ui, sans-serif':'16px system-ui, sans-serif';ctx.fillText(String(v),sx+sumCols[i]/2,y+22);sx+=sumCols[i];});
+  y+=sumRowH;
+ });
+ shareOrDownloadPng(canvas,`Shift-Rota-${regMonth}.png`,`Shift Rota - ${monthLabel}`);
+}
+function exportMonthCsv(){
+ const[yr,mo]=regMonth.split('-').map(Number);const dim=new Date(yr,mo,0).getDate();
+ const q=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
+ const header=['Date','PH',...SLOT_IDS.map(id=>nm(id)),...AREAS];
+ const lines=[header.map(q).join(',')];
+ for(let d=1;d<=dim;d++){
+  const ds=`${regMonth}-${String(d).padStart(2,'0')}`;const day=getDay(ds);
+  const sc=SLOT_IDS.map(id=>{const{main,ots,e}=formatCellText(id,ds);const p=[main];if(ots.length)p.push('(+'+ots.map(o=>o.type).join(',')+')');if(e.noOt)p.push('NO OT');if(e.note)p.push('('+e.note+')');return p.join(' ');});
+  const ac=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);const p=[];if(na.ins.length)p.push('IN: '+na.ins.map(areaItemText).join('; '));if(na.outs.length)p.push('OUT: '+na.outs.map(areaItemText).join('; '));return p.join(' | ');});
+  lines.push([fmtDate(ds),day.isPH?'PH':'',...sc,...ac].map(q).join(','));
+ }
+ lines.push('');
+ lines.push(['Monthly Summary','A','B','C','OFF','LV','OL','OT','Points','Leaves '+yr].map(q).join(','));
+ getMonthlySummary(regMonth).forEach(m=>lines.push([m.name,m.A,m.B,m.C,m.OFF,m.LV,m.OL,m.OT,m.points,m.leaves].map(q).join(',')));
+ const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`Shift-Rota-${regMonth}.csv`;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const hexRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+async function sendMonthPdf(){
+ if(!window.jspdf||!window.jspdf.jsPDF){alert('PDF library offline. Opening Print instead.');window.print();return;}
+ const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+ const[yr,mo]=regMonth.split('-').map(Number);const dim=new Date(yr,mo,0).getDate();
+ const monthLabel=fmtMonthName(regMonth),today=todayStr();
+ doc.setFontSize(13);doc.text(`Shift Rota Register — ${monthLabel}`,10,10);
+ doc.setFontSize(8);doc.text(`Generated: ${new Date().toLocaleString('en-IN')}`,230,10);
+ const head=[['Date / Day',...SLOT_IDS.map(id=>`${nm(id)}\n(${calcStats(id,yr).points}/${calcStats(id,yr).leaves})`),...AREAS]];
+ const body=[],meta=[];
+ for(let d=1;d<=dim;d++){
+  const ds=`${regMonth}-${String(d).padStart(2,'0')}`;const day=getDay(ds);const isT=ds===today,isPH=!!day.isPH;
+  const row=[fmtDate(ds)+(isT?' [TODAY]':'')+(isPH?' [PH]':'')];
+  const cs=[];
+  SLOT_IDS.forEach(id=>{const{main,ots,e}=formatCellText(id,ds);const l=[main.replace('⇄','<>')];if(ots.length)l.push(ots.map(o=>o.type).join(','));if(e.noOt)l.push('NO OT');row.push(l.join('\n'));cs.push(cellStyle(id,ds,isT,isPH));});
+  AREAS.forEach(a=>{const na=normalizeArea(day.areas?.[a]);const l=[];na.ins.forEach(x=>l.push('IN: '+areaItemText(x)));na.outs.forEach(x=>l.push('OUT: '+areaItemText(x)));row.push(l.join('\n'));});
+  body.push(row);meta.push({isPH,isT,isSun:isSunday(ds),cs});
+ }
+ doc.autoTable({
+  head,body,startY:13,margin:{left:6,right:6,top:8,bottom:8},theme:'grid',
+  styles:{fontSize:6.8,cellPadding:1.2,halign:'center',valign:'middle',lineColor:[148,163,184],lineWidth:0.2},
+  headStyles:{fontStyle:'bold',fontSize:7,textColor:[15,23,42]},
+  didParseCell:function(data){
+   if(data.section==='head'){
+    const i=data.column.index;
+    const hc=i===0?'#e2e8f0':(i<=7?SLOT_COL[SLOT_IDS[i-1]].head:AREA_COL[i-8].head);
+    data.cell.styles.fillColor=hexRgb(hc);return;
+   }
+   const m=meta[data.row.index];if(!m)return;
+   const i=data.column.index;
+   if(i===0){
+    const bg=m.isPH?'#fef08a':(m.isT?'#93c5fd':(m.isSun?'#fde2e4':'#e2e8f0'));
+    data.cell.styles.fillColor=hexRgb(bg);data.cell.styles.textColor=[15,23,42];data.cell.styles.fontStyle='bold';return;
+   }
+   if(i<=7){
+    const st=m.cs[i-1];
+    data.cell.styles.fillColor=hexRgb(st.bg);data.cell.styles.textColor=hexRgb(st.fg);
+   }else{
+    const bg=m.isPH?'#fef08a':(m.isT?'#dbeafe':AREA_COL[i-8].bg);
+    data.cell.styles.fillColor=hexRgb(bg);data.cell.styles.textColor=[15,23,42];
+   }
+  }
+ });
+ doc.addPage();doc.setFontSize(12);doc.text(`Monthly Summary — ${monthLabel}`,10,12);
+ doc.autoTable({
+  head:[['Member','Shift A','Shift B','Shift C','OFF','LV','OL','OT Duties','Total Points',`Leaves (${yr})`]],
+  body:getMonthlySummary(regMonth).map(m=>[m.name,m.A,m.B,m.C,m.OFF,m.LV,m.OL,m.OT,m.points,m.leaves]),
+  startY:16,margin:{left:10,right:10},theme:'grid',styles:{fontSize:9,halign:'center'},headStyles:{fillColor:[30,41,59],textColor:[94,234,212]}
+ });
+ const fileName=`Shift-Rota-${regMonth}.pdf`;
+ const blob=doc.output('blob');
+ try{
+  const file=new File([blob],fileName,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:`Shift Rota - ${monthLabel}`,text:`Shift Rota Register for ${monthLabel}`});return;}
+ }catch(err){if(err&&err.name==='AbortError')return;}
+ doc.save(fileName);
+ alert(`PDF saved as ${fileName}. You can now share it on WhatsApp!`);
+}
+/* ================= EDIT CELL ================= */
+function segBtns(g,opts,dis){
+ return opts.map(([v,l])=>`<button type="button" class="sb ${g==='leave'&&v==='LV'?'lv':''} ${g==='leave'&&v==='OL'?'ol':''}" data-g="${g}" data-v="${v}" ${dis} onclick="pick('${g}','${v}')">${l}</button>`).join('');
+}
+function paintSeg(){
+ const lv=$('sel_leave').value,sh=$('sel_shift').value,pv=$('sel_partner').value;
+ document.querySelectorAll('.sb').forEach(b=>{
+  const g=b.dataset.g;const cur=g==='leave'?lv:sh;
+  let on=b.dataset.v===cur;
+  if(g==='shift'&&pv)on=false;
+  b.classList.toggle('on',on);
+ });
+}
+function pick(g,v){
+ if(g==='leave'){$('sel_leave').value=v;if(v){$('sel_shift').value='';$('sel_partner').value='';}}
+ else if(g==='shift'){$('sel_shift').value=v;$('sel_partner').value='';if(v)$('sel_leave').value='';}
+ paintSeg();updatePreview();
+}
+function pickPartner(v){
+ $('sel_partner').value=v;
+ if(v){$('sel_leave').value='';$('sel_shift').value='';}
+ paintSeg();updatePreview();
+}
+function readEntry(){
+ const ots=[];
+ [0,1].forEach(i=>{const sh=$('otShift'+i)?.value;if(sh)ots.push({shift:sh,type:$('otType'+i).value});});
+ return{leave:$('sel_leave').value,shiftTo:$('sel_shift').value,noOt:!!$('edNoOt')?.checked,note:($('edNote')?.value||'').trim(),ots};
+}
+function updatePreview(){
+ const box=$('edPreview');if(!box||!window._ed)return;
+ const{id,ds}=window._ed;const P={};
+ const err=planChange(ds,id,readEntry(),$('sel_partner').value,P);
+ if(err){box.className='preview err';box.innerHTML='⚠️ '+esc(err);return;}
+ box.className='preview';
+ let html=`${esc(nm(id))}: <b>${getEffectiveShift(id,ds)}</b> → <b>${effPlanned(ds,id,P)}</b>`;
+ const p=$('sel_partner').value;
+ if(p)html+=`<br>${esc(nm(p))}: <b>${getEffectiveShift(p,ds)}</b> → <b>${effPlanned(ds,p,P)}</b>`;
+ box.innerHTML=html;
+}
+function openEditCell(id,ds){
+ window._ed={id,ds};
+ const s=state.slots[id];const e=getDay(ds).entries?.[id]||{};
+ const dis=canEdit()?'':'disabled';
+ const base=getBaseShift(id,ds);
+ const ots=Array.isArray(e.ots)?e.ots:[];
+ const leaveV=e.leave==='L'?'LV':(e.leave||'');
+ const shiftV=e.swapWith?'':(e.shiftTo||'');
+ const partnerV=e.swapWith||'';
+ const memberOpts=['VOT','EOT',...SLOT_IDS.filter(x=>!state.slots[x].isVacant).map(nm)];
+ const otBlock=idx=>{const cur=ots[idx]||{shift:'',type:'VOT'};return `<div class="grid2" style="margin-top:6px"><div><label>OT ${idx+1} Shift</label><select id="otShift${idx}" ${dis}><option value="">None</option>${['A','B','C'].map(sh=>`<option value="${sh}" ${cur.shift===sh?'selected':''}>+${sh}</option>`).join('')}</select></div><div><label>OT ${idx+1} Type</label><select id="otType${idx}" ${dis}>${memberOpts.map(t=>`<option value="${esc(t)}" ${cur.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div></div>`;};
+ const partnerOpts=`<option value="">-- Koi nahi --</option>`+SLOT_IDS.filter(x=>x!==id&&!state.slots[x].isVacant).map(x=>`<option value="${x}" ${partnerV===x?'selected':''}>${esc(nm(x))} (${getEffectiveShift(x,ds)})</option>`).join('');
+ const curBaseOvr=s.baseOverrides?.[ds]||'';
+ const curCp=s.checkpoints?.[ds]!==undefined?String(s.checkpoints[ds]):'';
+ openModal(`
+ <h2>${esc(s.name)} — ${fmtDate(ds)}</h2>
+ <div class="muted">Base Shift: <b>${base}</b> ${curBaseOvr?'(Manual Base Override)':''} ${getDay(ds).isPH?'| <span class="badge b-PH">PH</span>':''}</div>
+ <div id="edPreview" class="preview" style="margin-top:8px"></div>
+ <div class="sec">🌴 LEAVE</div>
+ <div class="seg">${segBtns('leave',[['','None'],['LV','🔴 LV'],['OL','🟢 OL']],dis)}</div>
+ <div class="sec">🔁 SHIFT CHANGE</div>
+ <div class="seg">${segBtns('shift',[['',`Base (${base})`],['A','A'],['B','B'],['C','C'],['OFF','OFF']],dis)}</div>
+ <div class="sec">👥 KISKE SAATH SHIFT EXCHANGE (dono ke cell me naam dikhega)</div>
+ <select id="sel_partner" ${dis} onchange="pickPartner(this.value)">${partnerOpts}</select>
+ <input type="hidden" id="sel_leave" value="${esc(leaveV)}"/>
+ <input type="hidden" id="sel_shift" value="${esc(shiftV)}"/>
+ <div style="margin-top:8px">${otBlock(0)}${otBlock(1)}</div>
+ <label class="row" style="margin-top:8px"><input type="checkbox" id="edNoOt" ${e.noOt?'checked':''} ${dis} style="width:auto"/> NO OT (Unavailable for OT today)</label>
+ <label style="margin-top:8px">Note</label><input id="edNote" value="${esc(e.note||'')}" ${dis} placeholder="Optional note"/>
+ <div class="row" style="margin-top:12px">
+  ${canEdit()?`<button class="btn" onclick="saveCellModal()">💾 Save</button><button class="btn btn-red" onclick="clearCellModal()">🗑️ Clear</button>`:''}
+  <button class="btn btn-sec" onclick="closeModal()">Close</button>
+ </div>
+ ${isMaster()?`<div class="master-box"><h3 style="color:#facc15;margin-bottom:6px">👑 Master: Base Shift / Series Break</h3>
+ <div class="grid2">
+  <div><label>1) Override Base/OFF for this day</label><select id="baseOvr"><option value="">Auto (21-Day Cycle)</option>${['A','B','C','OFF'].map(sh=>`<option value="${sh}" ${curBaseOvr===sh?'selected':''}>Force ${sh}</option>`).join('')}</select></div>
+  <div><label>2) Start new 21-day series from here</label><select id="cpIdx"><option value="">Keep current series</option>${CYCLE_LABELS.map((lb,i)=>`<option value="${i}" ${curCp===String(i)?'selected':''}>${lb}</option>`).join('')}</select></div>
+ </div>
+ <button class="btn btn-yellow btn-sm" style="margin-top:10px" onclick="saveBaseControl('${id}','${ds}')">Save Base / Series</button></div>`:''}
+ `);
+ paintSeg();updatePreview();
+}
+function saveCellModal(){
+ if(!canEdit())return;
+ const{id,ds}=window._ed;const entry=readEntry();
+ if(entry.ots.length===2&&entry.ots[0].shift===entry.ots[1].shift)return alert('Same shift par 2 OT nahi ho sakta.');
+ const P={};const err=planChange(ds,id,entry,$('sel_partner').value,P);
+ if(err)return alert(err);
+ commitPlan(P,`Edited ${nm(id)} on ${ds}`);
+ closeModal();render();
+}
+function clearCellModal(){
+ if(!canEdit())return;
+ const{id,ds}=window._ed;const P={};
+ planChange(ds,id,null,'',P);
+ commitPlan(P,`Cleared ${nm(id)} on ${ds}`);
+ closeModal();render();
+}
+function saveBaseControl(id,ds){
+ if(!isMaster())return;
+ const s=state.slots[id];const bv=$('baseOvr').value,cv=$('cpIdx').value;
+ const prevB=s.baseOverrides?.[ds]??null,prevC=s.checkpoints?.[ds]??null;
+ setUndo(`Base/Series ${s.name} ${ds}`,[{path:`slots/${id}/baseOverrides/${ds}`,prev:prevB},{path:`slots/${id}/checkpoints/${ds}`,prev:prevC}]);
+ if(!s.baseOverrides)s.baseOverrides={};
+ if(bv){s.baseOverrides[ds]=bv;queueWrite(`slots/${id}/baseOverrides/${ds}`,bv);}
+ else{delete s.baseOverrides[ds];queueWrite(`slots/${id}/baseOverrides/${ds}`,null);}
+ if(!s.checkpoints)s.checkpoints={};
+ if(cv!==''){s.checkpoints[ds]=Number(cv);queueWrite(`slots/${id}/checkpoints/${ds}`,Number(cv));}
+ else{delete s.checkpoints[ds];queueWrite(`slots/${id}/checkpoints/${ds}`,null);}
+ addAudit(`Base/Series update ${s.name} ${ds}`,`${fmtDate(ds)} — ${s.name} Base=${bv||'Auto'}${cv!==''?', Series='+CYCLE_LABELS[Number(cv)]:''}`);
+ closeModal();render();
+}
+/* ================= SWAP / BULK / BASE RANGE ================= */
+function openSwapModal(){
+ if(!canEdit())return;
+ const opts=SLOT_IDS.map(id=>`<option value="${id}">${esc(nm(id))}</option>`).join('');
+ openModal(`<h2>🔀 Mutual Shift Swap</h2><p class="muted">Do members ki shift ek tap me exchange karo.</p>
+ <label>Date</label><input id="swDate" type="date" value="${selDate}" onchange="updateSwapPreview()"/>
+ <div class="grid2" style="margin-top:8px"><div><label>Member 1</label><select id="swSlot1" onchange="updateSwapPreview()">${opts}</select></div><div><label>Member 2</label><select id="swSlot2" onchange="updateSwapPreview()">${opts}</select></div></div>
+ <div id="swPreview" class="preview" style="margin-top:8px"></div>
+ <div class="row" style="margin-top:12px"><button class="btn" onclick="applySwap()">Swap Shifts</button><button class="btn btn-sec" onclick="closeModal()">Cancel</button></div>`);
+ $('swSlot2').selectedIndex=1;updateSwapPreview();
+}
+function updateSwapPreview(){
+ const ds=$('swDate').value,a=$('swSlot1').value,b=$('swSlot2').value;
+ if(!ds){$('swPreview').innerHTML='Date select karo.';return;}
+ $('swPreview').innerHTML=`Abhi ${fmtDate(ds)}: <b>${esc(nm(a))} (${getEffectiveShift(a,ds)})</b> ⇄ <b>${esc(nm(b))} (${getEffectiveShift(b,ds)})</b>`;
+}
+function applySwap(){
+ if(!canEdit())return;
+ const ds=$('swDate').value,a=$('swSlot1').value,b=$('swSlot2').value;
+ if(!ds||a===b)return alert('Date aur do alag members select karo.');
+ const P={};const cur=getPlanned(ds,a,P);
+ const err=planChange(ds,a,cur,b,P);
+ if(err)return alert(err);
+ commitPlan(P,`Swap ${nm(a)} ⇄ ${nm(b)} on ${ds}`);
+ closeModal();render();
+}
+function openBulkModal(){
+ if(!canEdit())return;
+ const opts=SLOT_IDS.map(id=>`<option value="${id}">${esc(nm(id))}</option>`).join('');
+ openModal(`<h2>📆 Bulk Leave / Multi-Day</h2><p class="muted">Ek member ke liye kai din ek saath LV, OL, NO OT ya Shift Change.</p>
+ <label>Select Member</label><select id="bkSlot">${opts}</select>
+ <div class="grid2" style="margin-top:8px"><div><label>From Date</label><input id="bkFrom" type="date" value="${selDate}"/></div><div><label>To Date</label><input id="bkTo" type="date" value="${addDays(selDate,4)}"/></div></div>
+ <label style="margin-top:8px">Action</label>
+ <select id="bkAction"><option value="LV">LV - Leave</option><option value="OL">OL - On Leave</option><option value="NOOT">NO OT</option><option value="SH_A">Shift Change -> A</option><option value="SH_B">Shift Change -> B</option><option value="SH_C">Shift Change -> C</option><option value="SH_OFF">Shift Change -> OFF</option><option value="CLEAR">Clear Entry (Back to Base)</option></select>
+ <label class="row" style="margin-top:8px"><input type="checkbox" id="bkSkipOff" checked style="width:auto"/> Weekly OFF days skip karo</label>
+ <label style="margin-top:8px">Note (optional)</label><input id="bkNote" placeholder="e.g. Annual leave / Medical"/>
+ <div class="row" style="margin-top:12px"><button class="btn" onclick="applyBulkAction()">Apply to All Days</button><button class="btn btn-sec" onclick="closeModal()">Cancel</button></div>`);
+}
+function applyBulkAction(){
+ if(!canEdit())return;
+ const slot=$('bkSlot').value,from=$('bkFrom').value,to=$('bkTo').value,act=$('bkAction').value,skipOff=$('bkSkipOff').checked,note=$('bkNote').value.trim();
+ if(!from||!to||from>to)return alert('From Date, To Date se pehle ya same honi chahiye.');
+ const total=diffDays(to,from)+1;
+ if(total>90)return alert('Maximum 90 days ek saath.');
+ const P={};let count=0;
+ for(let i=0;i<total;i++){
+  const ds=addDays(from,i);
+  if(skipOff&&act!=='CLEAR'&&getBaseShift(slot,ds)==='OFF')continue;
+  let entry=null,keepPartner='';
+  if(act!=='CLEAR'){
+   const cur=getPlanned(ds,slot,P);
+   entry={...cur,ots:cur.ots||[]};
+   if(act==='LV'||act==='OL'){entry.leave=act;entry.shiftTo='';}
+   else if(act==='NOOT'){entry.noOt=true;keepPartner=cur.swapWith||'';}
+   else if(act.startsWith('SH_')){entry.shiftTo=act.slice(3);entry.leave='';}
+   if(note)entry.note=note;
+  }
+  const err=planChange(ds,slot,entry,keepPartner,P);
+  if(err)return alert(fmtDate(ds)+': '+err);
+  count++;
+ }
+ commitPlan(P,`Bulk ${act} ${nm(slot)} (${count} days)`);
+ closeModal();render();
+}
+function openBaseRangeModal(){
+ if(!isMaster())return;
+ const opts=SLOT_IDS.map(id=>`<option value="${id}">${esc(nm(id))}</option>`).join('');
+ openModal(`<h2>⚡ Base Shift / Series Override (Master)</h2><p class="muted">Date range ke liye base shift ya OFF force karo.</p>
+ <label>Select Member</label><select id="brSlot">${opts}</select>
+ <div class="grid2" style="margin-top:8px"><div><label>From Date</label><input id="brFrom" type="date" value="${selDate}"/></div><div><label>To Date</label><input id="brTo" type="date" value="${selDate}"/></div></div>
+ <label style="margin-top:8px">Force Base Shift / OFF</label>
+ <select id="brShift"><option value="A">Force Base Shift: A</option><option value="B">Force Base Shift: B</option><option value="C">Force Base Shift: C</option><option value="OFF">Force Base: OFF</option><option value="RESET">Reset to Auto 21-Day Cycle</option></select>
+ <div class="row" style="margin-top:12px"><button class="btn btn-yellow" onclick="applyBaseRange()">Save Base Override</button><button class="btn btn-sec" onclick="closeModal()">Cancel</button></div>`);
+}
+function applyBaseRange(){
+ if(!isMaster())return;
+ const slot=$('brSlot').value,from=$('brFrom').value,to=$('brTo').value,sh=$('brShift').value;
+ if(!from||!to||from>to)return alert('Valid date range select karo.');
+ const total=diffDays(to,from)+1;if(total>90)return alert('Maximum 90 days ek saath.');
+ const s=state.slots[slot];if(!s.baseOverrides)s.baseOverrides={};
+ const undo=[];
+ for(let i=0;i<total;i++){
+  const ds=addDays(from,i);
+  undo.push({path:`slots/${slot}/baseOverrides/${ds}`,prev:s.baseOverrides[ds]??null});
+  if(sh==='RESET'){delete s.baseOverrides[ds];queueWrite(`slots/${slot}/baseOverrides/${ds}`,null);}
+  else{s.baseOverrides[ds]=sh;queueWrite(`slots/${slot}/baseOverrides/${ds}`,sh);}
+ }
+ setUndo(`Base override ${s.name}`,undo);
+ addAudit(`Base Override ${sh} ${s.name} (${from} to ${to})`,`${s.name} Base Shift ${sh} from ${fmtDate(from)} to ${fmtDate(to)}`);
+ closeModal();render();
+}
+/* ================= AREA MOVEMENT (Name + Shift Dropdown) ================= */
+function openEditAreas(ds){areaDraft={};AREAS.forEach(a=>areaDraft[a]=normalizeArea(getDay(ds).areas?.[a]));renderAreasModal(ds);}
+function renderAreasModal(ds){
+ const ed=canEdit();
+ const listHtml=(a,dir)=>{
+  const list=(areaDraft[a]&&areaDraft[a][dir])||[];
+  if(!list.length)return '<span class="muted">None</span>';
+  return list.map((v,i)=>`<span class="chip"><span class="${dir==='ins'?'ar-in':'ar-out'}">${dir==='ins'?AREA_IN_ICON:AREA_OUT_ICON} ${esc(areaItemText(v))}</span>${ed?`<button type="button" onclick="removeAreaItem('${ds}','${a}','${dir}',${i})">×</button>`:''}</span>`).join(' ');
+ };
+ const addRow=(a,dir,inputId,shiftId)=>ed?`<div class="row" style="flex-wrap:nowrap">
+  <input id="${inputId}" placeholder="Name" style="flex:1;min-width:110px" onkeydown="if(event.key==='Enter')addAreaItem('${ds}','${a}','${dir}','${inputId}','${shiftId}')"/>
+  <select id="${shiftId}" style="width:auto;min-width:86px">
+   <option value="">Shift</option>
+   <option value="A">Shift A</option>
+   <option value="B">Shift B</option>
+   <option value="C">Shift C</option>
+  </select>
+  <button type="button" class="btn btn-sm" onclick="addAreaItem('${ds}','${a}','${dir}','${inputId}','${shiftId}')">+</button>
+ </div>`:'';
+ openModal(`<h2>🏭 Area Movement — ${fmtDate(ds)}</h2><p class="muted">Shift A/B/C select karne par Incoming (+1) aur Outgoing (-1) actual rota shift count me count hoga.</p>
+ ${AREAS.map(a=>{
+  const cur=areaDraft[a]||{ins:[],outs:[]};
+  return `<div class="card" style="padding:10px;background:#0f172a"><b>${a}</b>
+  <div style="margin-top:6px"><label>${AREA_IN_ICON} Incoming (${cur.ins.length})</label>
+   <div class="row" style="margin-bottom:6px">${listHtml(a,'ins')}</div>
+   ${addRow(a,'ins','in_'+a,'inShift_'+a)}
+  </div>
+  <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px"><label>${AREA_OUT_ICON} Outgoing (${cur.outs.length})</label>
+   <div class="row" style="margin-bottom:6px">${listHtml(a,'outs')}</div>
+   ${addRow(a,'outs','out_'+a,'outShift_'+a)}
+  </div></div>`;
+ }).join('')}
+ <div class="row">${ed?`<button class="btn" onclick="saveAreas('${ds}')">Save All Areas</button>`:''}<button class="btn btn-sec" onclick="closeModal()">Close</button></div>`);
+}
+function keepTypedAreaInputs(){
+ const typed={};
+ AREAS.forEach(a=>{['in_','out_','inShift_','outShift_'].forEach(p=>{const el=$(p+a);if(el&&el.value)typed[p+a]=el.value;});});
+ return typed;
+}
+function restoreTypedAreaInputs(typed){Object.keys(typed).forEach(k=>{const el=$(k);if(el)el.value=typed[k];});}
+function addAreaItem(ds,area,dir,inputId,shiftId){
+ const name=($(inputId)?.value||'').trim();if(!name)return;
+ const shift=($(shiftId)?.value||'').trim().toUpperCase();
+ const typed=keepTypedAreaInputs();delete typed[inputId];delete typed[shiftId];
+ areaDraft[area][dir].push({name,shift});
+ renderAreasModal(ds);restoreTypedAreaInputs(typed);
+}
+function removeAreaItem(ds,area,dir,idx){
+ const typed=keepTypedAreaInputs();
+ areaDraft[area][dir].splice(idx,1);
+ renderAreasModal(ds);restoreTypedAreaInputs(typed);
+}
+function saveAreas(ds){
+ if(!canEdit())return;
+ const obj={};
+ AREAS.forEach(a=>{
+  const ie=$('in_'+a),is=$('inShift_'+a),oe=$('out_'+a),os=$('outShift_'+a);
+  if(ie&&ie.value.trim())areaDraft[a].ins.push({name:ie.value.trim(),shift:(is?.value||'').toUpperCase()});
+  if(oe&&oe.value.trim())areaDraft[a].outs.push({name:oe.value.trim(),shift:(os?.value||'').toUpperCase()});
+  const ins=areaDraft[a].ins.map(parseAreaItem).filter(Boolean).map(x=>({name:x.name,shift:x.shift||''}));
+  const outs=areaDraft[a].outs.map(parseAreaItem).filter(Boolean).map(x=>({name:x.name,shift:x.shift||''}));
+  if(ins.length||outs.length)obj[a]={ins,outs};
+ });
+ const prev=state.days[ds]?.areas?clone(state.days[ds].areas):null;
+ setUndo(`Area Movement ${ds}`,[{path:`days/${ds}/areas`,prev}]);
+ applyLocalPath(`days/${ds}/areas`,Object.keys(obj).length?obj:null);
+ queueWrite(`days/${ds}/areas`,Object.keys(obj).length?obj:null);
+ addAudit(`Updated Area Movement ${ds}`,`${fmtDate(ds)} Area Movement updated`);
+ closeModal();render();
+}
+/* ================= FESTIVALS / PH ================= */
+function togglePH(ds,skipConfirm){
+ if(!isMaster())return;
+ const next=!getDay(ds).isPH;
+ if(!skipConfirm&&!confirm(next?`Set ${fmtDate(ds)} as Public Holiday (PH)?`:`Remove PH from ${fmtDate(ds)}?`))return;
+ const prev=!!getDay(ds).isPH;
+ setUndo(`PH toggle ${ds}`,[{path:`days/${ds}/isPH`,prev}]);
+ applyLocalPath(`days/${ds}/isPH`,next);
+ queueWrite(`days/${ds}/isPH`,next);
+ addAudit(`${ds} PH = ${next}`,`${fmtDate(ds)} PH ${next?'SET':'REMOVED'}`);
+ render();
+}
+function getDateLiveBreakdown(ds){
+ const day=getDay(ds);const onLeave=[],doubleDuty=[];const shifts={A:[],B:[],C:[],OFF:[]};
+ SLOT_IDS.forEach(id=>{
+  const s=state.slots[id];if(!s||s.isVacant)return;
+  const eff=getEffectiveShift(id,ds);
+  const ots=Array.isArray(day.entries?.[id]?.ots)?day.entries[id].ots:[];
+  if(eff==='LV'||eff==='L'||eff==='OL')onLeave.push(`${s.name} (${eff})`);
+  else if(shifts[eff])shifts[eff].push(s.name);
+  if(ots.length)doubleDuty.push(`${s.name} (+${ots.map(o=>`${o.shift}:${o.type}`).join(', +')})`);
+ });
+ AREAS.forEach(a=>{
+  const na=normalizeArea(day.areas?.[a]);
+  na.ins.forEach(it=>{if(shifts[it.shift])shifts[it.shift].push(`${it.name} (+${a})`);});
+ });
+ return{onLeave,doubleDuty,shifts,isPH:!!day.isPH};
+}
+function renderFestivals(){
+ const yrStr=String(selectedYear);
+ const fests=Object.values(state.festivals||{}).filter(f=>(f.date||'').startsWith(yrStr)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const festByDate={};fests.forEach(f=>festByDate[f.date]=f.name);
+ const phDates=Object.keys(state.days||{}).filter(d=>d.startsWith(yrStr)&&state.days[d]?.isPH).sort();
+ return `
+ <div class="card"><div class="row between"><div><h2 style="margin:0">🎉 Festivals &amp; Public Holidays</h2><div class="muted">PH par leave ka 0 point loss hota hai. Festival PH ho bhi sakta hai aur nahi bhi.</div></div>
+ <div class="row"><select onchange="selectedYear=Number(this.value);render()" style="width:auto">${[2025,2026,2027,2028,2029,2030].map(y=>`<option value="${y}" ${selectedYear===y?'selected':''}>Year ${y}</option>`).join('')}</select>${isMaster()?`<button class="btn btn-sm" onclick="openFestModal()">+ Add Festival</button>`:''}</div></div></div>
+ <div class="card"><h2 style="margin:0">📅 Official PH List — ${selectedYear} (${phDates.length})</h2>
+ <div class="muted" style="margin-bottom:8px">Sirf in dates par leave bina -8 points ke lagta hai.</div>
+ ${isMaster()?`<div class="row" style="margin-bottom:10px;background:#0f172a;padding:8px;border-radius:8px"><input type="date" id="quickPhDate" value="${selectedYear}-01-26" style="width:auto"/><input id="quickPhName" placeholder="Optional PH label (e.g. Republic Day)" style="flex:1;min-width:170px"/><button class="btn btn-yellow btn-sm" onclick="addQuickPH()">+ Mark PH</button></div>`:''}
+ ${phDates.length?phDates.map(d=>{const live=getDateLiveBreakdown(d);return `<div class="row between" style="padding:8px 0;border-top:1px solid var(--border)"><div><span class="badge b-PH">PH</span> <b>${fmtFullDate(d)}</b> — <b>${esc(festByDate[d]||'Public Holiday')}</b><div class="muted" style="margin-top:3px">Leave: ${live.onLeave.length?esc(live.onLeave.join(', ')):'None'} | Double Duty (OT): ${live.doubleDuty.length?esc(live.doubleDuty.join(', ')):'None'}</div></div>${isMaster()?`<button class="btn btn-red btn-xs" onclick="togglePH('${d}')">Remove PH</button>`:''}</div>`;}).join(''):'<p class="muted">Is saal koi PH nahi.</p>'}
+ </div>
+ <div class="card"><h2>🎊 Festivals Tracker — ${selectedYear} (${fests.length})</h2>
+ ${fests.length?fests.map(f=>{
+  const live=getDateLiveBreakdown(f.date);
+  const lyL=(f.lastYearLeaves||[]).map(id=>state.slots[id]?.name).filter(Boolean);
+  const lyO=(f.lastYearOTs||[]).map(id=>state.slots[id]?.name).filter(Boolean);
+  const phOn=!!f.isPH||live.isPH;
+  return `<div class="fest-box"><div class="row between"><div><b style="font-size:15px">${esc(f.name)}</b> <span class="muted">— ${fmtFullDate(f.date)}</span> ${phOn?'<span class="badge b-PH" style="margin-left:4px">OFFICIAL PH (0 pt loss)</span>':'<span class="badge b-OFF" style="margin-left:4px">Working Day (-8 pts on LV)</span>'}</div>${isMaster()?`<div class="row"><button class="btn btn-sec btn-xs" onclick="openFestModal('${f.id}')">Edit</button><button class="btn btn-red btn-xs" onclick="deleteFestival('${f.id}')">Delete</button></div>`:''}</div>
+  <div class="grid2" style="margin-top:8px">
+   <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid var(--border)"><b style="font-size:12px;color:#5eead4">✅ This Year (${selectedYear}) — Live</b>
+    <div style="margin-top:5px;font-size:12px"><div><b>Leave:</b> ${live.onLeave.length?`<span style="color:#fca5a5">${esc(live.onLeave.join(', '))}</span>`:'<span class="muted">None</span>'}</div>
+    <div style="margin-top:3px"><b>Double Duty:</b> ${live.doubleDuty.length?`<span style="color:#86efac">${esc(live.doubleDuty.join(', '))}</span>`:'<span class="muted">None</span>'}</div>
+    <div class="muted" style="margin-top:4px;font-size:11px">A: ${live.shifts.A.join(',')||'-'} | B: ${live.shifts.B.join(',')||'-'} | C: ${live.shifts.C.join(',')||'-'} | OFF: ${live.shifts.OFF.join(',')||'-'}</div></div></div>
+   <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid var(--border)"><b style="font-size:12px;color:#fbbf24">🕰️ Last Year (${selectedYear-1}) Record</b>
+    <div style="margin-top:5px;font-size:12px"><div><b>Leave:</b> ${lyL.length?`<span style="color:#fca5a5">${esc(lyL.join(', '))}</span>`:'<span class="muted">None recorded</span>'}</div>
+    <div style="margin-top:3px"><b>Double Duty:</b> ${lyO.length?`<span style="color:#86efac">${esc(lyO.join(', '))}</span>`:'<span class="muted">None recorded</span>'}</div></div></div>
+  </div>
+  ${f.note?`<div class="muted" style="margin-top:6px">📝 ${esc(f.note)}</div>`:''}</div>`;
+ }).join(''):'<div class="muted">Is saal koi festival nahi. Master "+ Add Festival" dabaye.</div>'}
+ </div>`;
+}
+function addQuickPH(){
+ if(!isMaster())return;
+ const ds=$('quickPhDate').value,label=$('quickPhName').value.trim();
+ if(!ds)return alert('Date select karo.');
+ const prev=!!getDay(ds).isPH;
+ setUndo(`Mark PH ${ds}`,[{path:`days/${ds}/isPH`,prev}]);
+ applyLocalPath(`days/${ds}/isPH`,true);queueWrite(`days/${ds}/isPH`,true);
+ if(label&&!Object.values(state.festivals||{}).find(f=>f.date===ds)){
+  const id='f'+Date.now();const fest={id,name:label,date:ds,isPH:true,lastYearLeaves:[],lastYearOTs:[],note:''};
+  if(!state.festivals)state.festivals={};
+  state.festivals[id]=fest;queueWrite(`festivals/${id}`,fest);
+ }
+ addAudit(`Marked PH ${ds}${label?' ('+label+')':''}`,`${fmtFullDate(ds)} PH${label?' — '+label:''}`);
+ render();
+}
+function openFestModal(festId){
+ if(!isMaster())return;
+ const f=festId?state.festivals?.[festId]:null;
+ const defDate=f?.date||`${selectedYear}-11-01`;
+ const yr=Number(defDate.slice(0,4))||selectedYear;
+ const lyL=new Set(f?.lastYearLeaves||[]),lyO=new Set(f?.lastYearOTs||[]);
+ const members=SLOT_IDS.map(id=>state.slots[id]).filter(s=>s&&!s.isVacant);
+ openModal(`<h2>${f?'Edit Festival':'Add Festival'}</h2>
+ <label>Festival Name</label><input id="fName" value="${esc(f?.name||'')}" placeholder="e.g. Diwali, Holi"/>
+ <label style="margin-top:8px">Date (${yr})</label><input type="date" id="fDate" value="${defDate}"/>
+ <div style="margin-top:8px"><label class="row"><input id="fIsPh" type="checkbox" style="width:auto" ${f?.isPH?'checked':''}/> Official PH (is din leave par -8 points nahi)</label></div>
+ <div class="master-box"><div class="row between" style="margin-bottom:6px"><h3 style="color:#fbbf24;margin:0">🕰️ Last Year (${yr-1}) Record</h3><button type="button" class="btn btn-sec btn-xs" onclick="autoImportLastYearFest()">Auto-Import from ${yr-1}</button></div>
+  <label style="margin-top:6px">Who took LEAVE last year?</label><div class="chk-grid">${members.map(s=>`<label class="chk-item"><input name="lyLv" type="checkbox" value="${s.id}" ${lyL.has(s.id)?'checked':''}/> ${esc(s.name)}</label>`).join('')}</div>
+  <label style="margin-top:10px">Who did DOUBLE DUTY (OT) last year?</label><div class="chk-grid">${members.map(s=>`<label class="chk-item"><input name="lyOt" type="checkbox" value="${s.id}" ${lyO.has(s.id)?'checked':''}/> ${esc(s.name)}</label>`).join('')}</div>
+ </div>
+ <div style="margin-top:8px"><label>Note (Optional)</label><input id="fNote" value="${esc(f?.note||'')}" placeholder="Optional note"/></div>
+ <div class="row" style="margin-top:12px"><button class="btn" onclick="saveFestival('${festId||''}')">${f?'Save Changes':'Add Festival'}</button><button class="btn btn-sec" onclick="closeModal()">Cancel</button></div>`);
+}
+function autoImportLastYearFest(){
+ const name=($('fName').value||'').trim().toLowerCase();const ds=$('fDate').value;
+ if(!ds)return alert('Pehle festival date daalo.');
+ const prevYr=String(Number(ds.slice(0,4))-1);
+ let match=Object.values(state.festivals||{}).find(x=>(x.date||'').startsWith(prevYr)&&name&&(x.name||'').trim().toLowerCase()===name)?.date;
+ if(!match)match=`${prevYr}-${ds.slice(5)}`;
+ const day=state.days?.[match];
+ if(!day||!day.entries)return alert(`${match} par ${prevYr} ka koi Register data nahi mila. Checkbox manually tick karo.`);
+ const lv=new Set(),ot=new Set();
+ SLOT_IDS.forEach(id=>{const eff=getEffectiveShift(id,match);if(eff==='LV'||eff==='L'||eff==='OL')lv.add(id);if((day.entries?.[id]?.ots||[]).length)ot.add(id);});
+ document.querySelectorAll('input[name="lyLv"]').forEach(c=>c.checked=lv.has(c.value));
+ document.querySelectorAll('input[name="lyOt"]').forEach(c=>c.checked=ot.has(c.value));
+ alert('Imported from '+fmtFullDate(match)+'!');
+}
+function saveFestival(festId){
+ if(!isMaster())return;
+ const name=$('fName').value.trim(),date=$('fDate').value,isPH=$('fIsPh').checked,note=$('fNote').value.trim();
+ if(!name||!date)return alert('Festival name aur date zaroori hai.');
+ const lyLeaves=Array.from(document.querySelectorAll('input[name="lyLv"]:checked')).map(c=>c.value);
+ const lyOTs=Array.from(document.querySelectorAll('input[name="lyOt"]:checked')).map(c=>c.value);
+ const id=festId||('f'+Date.now());
+ const old=state.festivals?.[id]||null;
+ const fest={id,name,date,isPH,lastYearLeaves:lyLeaves,lastYearOTs:lyOTs,note};
+ if(!state.festivals)state.festivals={};
+ state.festivals[id]=fest;queueWrite(`festivals/${id}`,fest);
+ if(isPH){applyLocalPath(`days/${date}/isPH`,true);queueWrite(`days/${date}/isPH`,true);}
+ else if(old&&old.isPH&&state.days[date]?.isPH){applyLocalPath(`days/${date}/isPH`,false);queueWrite(`days/${date}/isPH`,false);}
+ selectedYear=Number(date.slice(0,4))||selectedYear;
+ addAudit(`${old?'Updated':'Added'} Festival: ${name} (${date})`,`${name} on ${fmtFullDate(date)} (${isPH?'Official PH':'Working Day'})`);
+ closeModal();render();
+}
+function deleteFestival(festId){
+ if(!isMaster())return;
+ const f=state.festivals?.[festId];if(!f)return;
+ if(!confirm(`Delete festival "${f.name}" (${f.date})?`))return;
+ delete state.festivals[festId];queueWrite(`festivals/${festId}`,null);
+ addAudit(`Deleted Festival: ${f.name} (${f.date})`);render();
+}
+/* ================= CALENDAR (.ics) ================= */
+function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function downloadMemberIcs(id,ym){
+ const s=state.slots[id];if(!s)return;
+ const[yr,mo]=ym.split('-').map(Number);const dim=new Date(yr,mo,0).getDate();
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ROTA 300//Shift Rota Manager//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',`X-WR-CALNAME:${icsEsc(s.name+' Shift Rota ('+fmtMonthName(ym)+')')}`];
+ const timed=(suf,ds,sh,sum,desc)=>{const t=SHIFT_TIMES[sh];if(!t)return;const a=ds.replace(/-/g,''),b=(t.nextDay?addDays(ds,1):ds).replace(/-/g,'');
+  lines.push('BEGIN:VEVENT',`UID:rota300-${id}-${a}-${suf}@rota300.app`,`DTSTAMP:${stamp}`,`DTSTART:${a}T${t.start}`,`DTEND:${b}T${t.end}`,`SUMMARY:${icsEsc(sum)}`,`DESCRIPTION:${icsEsc(desc)}`,'BEGIN:VALARM','TRIGGER:-PT60M','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(sum+' starts in 1 hour')}`,'END:VALARM','END:VEVENT');};
+ const allDay=(suf,ds,sum,desc)=>{lines.push('BEGIN:VEVENT',`UID:rota300-${id}-${ds.replace(/-/g,'')}-${suf}@rota300.app`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ds.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${addDays(ds,1).replace(/-/g,'')}`,`SUMMARY:${icsEsc(sum)}`,`DESCRIPTION:${icsEsc(desc)}`,'END:VEVENT');};
+ for(let d=1;d<=dim;d++){
+  const ds=`${ym}-${String(d).padStart(2,'0')}`;
+  const day=getDay(ds),eff=getEffectiveShift(id,ds),e=day.entries?.[id]||{},ots=Array.isArray(e.ots)?e.ots:[];
+  const ph=day.isPH?' [PH]':'',nt=e.note?' | Note: '+e.note:'',no=e.noOt?' | NO OT':'';
+  const ex=e.swapWith?` | Exchange with ${nm(e.swapWith)}`:'';
+  if(['A','B','C'].includes(eff))timed('main',ds,eff,`Shift ${eff} (${SHIFT_TIMES[eff].label})${ph}`,`Member: ${s.name}${no}${nt}${ex}`);
+  else if(eff==='LV'||eff==='L'||eff==='OL')allDay('lv',ds,`Leave: ${eff}${ph}`,`Member: ${s.name}${nt}`);
+  else allDay('off',ds,`Weekly OFF${ph}`,`Member: ${s.name}${no}${nt}`);
+  ots.forEach((o,i)=>{if(SHIFT_TIMES[o.shift])timed('ot'+i,ds,o.shift,`OT Shift ${o.shift} (${o.type})${ph}`,`Double Duty / OT for ${s.name}${nt}`);});
+ }
+ lines.push('END:VCALENDAR');
+ const blob=new Blob([lines.join('\r\n')],{type:'text/calendar; charset=utf-8'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`Shift-Rota-${s.name}-${ym}.ics`;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+/* ================= MY ROTA TAB ================= */
+function shareMy7Days(id){
+ let txt=`*My 7-Day Rota — ${nm(id)}*\n`;
+ for(let i=0;i<7;i++){const d=addDays(todayStr(),i);const{main,ots,e}=formatCellText(id,d);txt+=`${fmtDate(d)}: *${main}*${ots.length?' (+'+ots.map(o=>o.type).join(',')+')':''}${e.noOt?' [NO OT]':''}${getDay(d).isPH?' [PH]':''}\n`;}
+ window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+function syncReqTo(){const f=$('reqFrom'),t=$('reqTo');if(f&&t&&t.value<f.value)t.value=f.value;}
+function renderMera(){
+ const id=savedUser.slotId,s=state.slots[id],st=calcStats(id,selectedYear);
+ const ledger=getSlotLedger(id,selectedYear).reverse();
+ let next10='';
+ for(let i=0;i<10;i++){
+  const d=addDays(todayStr(),i);const{main,ots,e}=formatCellText(id,d);
+  next10+=`<div class="row between" style="padding:6px 0;border-top:1px solid var(--border)"><span><b>${fmtDate(d)}</b> ${getDay(d).isPH?'<span class="badge b-PH">PH</span>':''}</span><span><b>${esc(main)}</b> ${ots.map(o=>`<span class="ot-txt">${esc(o.type)}</span>`).join('')} ${e.noOt?'<span class="badge b-NOOT">NO OT</span>':''}</span></div>`;
+ }
+ const myReqs=Object.values(state.requests||{}).filter(r=>r.slotId===id).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,10);
+ return `
+ <div class="card"><div class="row between" style="margin-bottom:8px"><h2 style="margin:0">📒 ${esc(s.name)} — Passbook</h2>
+  <div class="row"><select onchange="selectedYear=Number(this.value);render()" style="width:auto">${[2025,2026,2027,2028,2029,2030].map(y=>`<option value="${y}" ${selectedYear===y?'selected':''}>Year ${y}</option>`).join('')}</select><button class="btn btn-sec btn-sm" onclick="openAccountModal()">🔑 Password</button></div></div>
+  <div class="grid2"><div class="card" style="margin:0;background:#0f172a"><h3>OT Points</h3><div style="font-size:22px;font-weight:800;color:var(--accent)">${st.points}</div></div><div class="card" style="margin:0;background:#0f172a"><h3>Leaves (${selectedYear})</h3><div style="font-size:22px;font-weight:800;color:#f59e0b">${st.leaves}</div></div></div>
+ </div>
+ <div class="card"><h2>📆 Sync to Phone Calendar (.ics)</h2><div class="muted" style="margin-bottom:8px">Google / Apple Calendar me shift timings (A: 06-14, B: 14-22, C: 22-06) aur 1 ghante pehle reminder.</div>
+  <div class="row"><input type="month" value="${calSyncMonth}" onchange="calSyncMonth=this.value" style="width:auto"/><button class="btn btn-sm" onclick="downloadMemberIcs('${id}',calSyncMonth)">📅 Add Month to Calendar (.ics)</button></div></div>
+ <div class="card"><h2>📨 Send Request (LV / OL / NO OT)</h2>
+  <div class="grid2"><div><label>From Date</label><input id="reqFrom" type="date" value="${todayStr()}" onchange="syncReqTo()"/></div><div><label>To Date</label><input id="reqTo" type="date" value="${todayStr()}"/></div></div>
+  <div style="margin-top:8px"><label>Type</label><select id="reqType"><option value="LV">LV (Normal Leave)</option><option value="OL">OL (Special Leave)</option><option value="NO OT">NO OT</option></select></div>
+  <label class="row" style="margin-top:8px"><input type="checkbox" id="reqSkipOff" checked style="width:auto"/> Weekly OFF skip karo</label>
+  <div style="margin-top:8px"><label>Reason</label><input id="reqNote" placeholder="Enter reason..."/></div>
+  <button class="btn" style="margin-top:10px" onclick="sendReq()">Send Request</button></div>
+ <div class="card"><div class="row between" style="margin-bottom:6px"><h2 style="margin:0">📅 Next 10 Days</h2><button class="btn btn-green btn-sm" onclick="shareMy7Days('${id}')">💬 Share 7-Day Rota</button></div>${next10}</div>
+ <div class="card"><h2>📜 Points &amp; Leave History (${selectedYear})</h2>${ledger.length?ledger.slice(0,25).map(r=>`<div class="row between" style="padding:5px 0;border-top:1px solid var(--border);font-size:12px"><span><b>${esc(r.date)}</b> — ${esc(r.desc)}</span><span>${r.ptsDelta!==0?`<b>${r.ptsDelta>0?'+':''}${r.ptsDelta} pts</b>`:''}${r.lvDelta!==0?`<span class="badge b-LV">${r.lvDelta>0?'+':''}${r.lvDelta}L</span>`:''}</span></div>`).join(''):'<p class="muted">No history yet</p>'}</div>
+ ${myReqs.length?`<div class="card"><h2>My Requests</h2>${myReqs.map(r=>`<div class="row between" style="padding:6px 0;border-top:1px solid var(--border)"><span><b>${esc(r.type)}</b> — ${esc(fmtReqRange(r))}</span><span class="badge ${r.status==='Approved'?'b-OL':r.status==='Rejected'?'b-LV':'b-OFF'}">${esc(r.status)}</span></div>`).join('')}</div>`:''}`;
+}
+function sendReq(){
+ if(!savedUser)return;
+ const from=$('reqFrom').value,to=$('reqTo').value,type=$('reqType').value,skipOff=$('reqSkipOff').checked,note=$('reqNote').value.trim();
+ if(!from||!to||from>to)return alert('From Date, To Date se pehle ya same honi chahiye.');
+ if(diffDays(to,from)+1>90)return alert('Maximum 90 days ek request me.');
+ const id='r'+Date.now();
+ const req={id,slotId:savedUser.slotId,name:nm(savedUser.slotId),date:from,toDate:to,skipOff,type,note,status:'Pending',ts:Date.now()};
+ state.requests[id]=req;queueWrite(`requests/${id}`,req);
+ addAudit(`${req.name} requested ${type} (${from===to?from:from+' to '+to})`);
+ toast('Request sent!');render();
+}
+/* ================= MASTER TAB ================= */
+function decideReq(reqId,status,overrideAction,customFrom,customTo,customSkipOff){
+ if(!canEdit())return;
+ const r=state.requests[reqId];if(!r)return;
+ const applied=overrideAction||r.type;
+ const from=customFrom||r.date,to=customTo||r.toDate||r.date;
+ const skipOff=(customSkipOff!==undefined)?customSkipOff:(r.skipOff!==false);
+ r.status=status;queueWrite(`requests/${reqId}/status`,status);
+ const rangeTxt=from===to?fmtDate(from):`${fmtDate(from)} → ${fmtDate(to)}`;
+ if(status==='Approved'){
+  const P={};const total=Math.min(90,Math.max(1,diffDays(to,from)+1));let cnt=0;
+  for(let i=0;i<total;i++){
+   const ds=addDays(from,i);
+   if(skipOff&&getBaseShift(r.slotId,ds)==='OFF')continue;
+   const cur=getPlanned(ds,r.slotId,P);
+   let entry={...cur,ots:cur.ots||[]};let keepPartner='';
+   if(applied==='LV'||applied==='OL'){entry.leave=applied;entry.shiftTo='';}
+   else if(applied==='NO OT'){entry.noOt=true;keepPartner=cur.swapWith||'';}
+   else if(applied.startsWith('SH_')){entry.shiftTo=applied.slice(3);entry.leave='';}
+   if(!entry.note&&r.note)entry.note=r.note;
+   const err=planChange(ds,r.slotId,entry,keepPartner,P);
+   if(!err)cnt++;
+  }
+  commitPlan(P,`Approved ${r.name} ${applied} ${rangeTxt} (${cnt} days)`);
+ }else{
+  addAudit(`Rejected ${r.name} ${applied} ${rangeTxt}`,`${r.name} request ${rangeTxt} rejected`);
+ }
+ toast(status==='Approved'?'Approved & applied':'Request rejected');
+ render();
+}
+function openApproveEdit(reqId){
+ if(!canEdit())return;
+ const r=state.requests[reqId];if(!r)return;
+ const toD=r.toDate||r.date;
+ openModal(`<h2>Edit &amp; Approve — ${esc(r.name)}</h2><div class="muted">${esc(r.type)} • ${esc(r.note||'-')}</div>
+ <div class="grid2" style="margin-top:10px"><div><label>From Date</label><input type="date" id="apFrom" value="${esc(r.date)}"/></div><div><label>To Date</label><input type="date" id="apTo" value="${esc(toD)}"/></div></div>
+ <label style="margin-top:8px">Apply Action</label>
+ <select id="apAction"><option value="LV" ${r.type==='LV'?'selected':''}>LV (Leave)</option><option value="OL" ${r.type==='OL'?'selected':''}>OL (Special Leave)</option><option value="NO OT" ${r.type==='NO OT'?'selected':''}>NO OT</option><option value="SH_A">Shift Change -> A</option><option value="SH_B">Shift Change -> B</option><option value="SH_C">Shift Change -> C</option><option value="SH_OFF">Shift Change -> OFF</option></select>
+ <label class="row" style="margin-top:8px"><input type="checkbox" id="apSkipOff" style="width:auto" ${r.skipOff!==false?'checked':''}/> Weekly OFF skip karo</label>
+ <div class="row" style="margin-top:12px"><button class="btn btn-green" onclick="confirmApproveEdit('${reqId}')">Approve &amp; Apply</button><button class="btn btn-sec" onclick="closeModal()">Cancel</button></div>`);
+}
+function confirmApproveEdit(reqId){
+ if(!canEdit())return;
+ const act=$('apAction').value,from=$('apFrom').value,to=$('apTo').value,skipOff=$('apSkipOff').checked;
+ if(!from||!to||from>to)return alert('From Date, To Date se pehle honi chahiye.');
+ closeModal();decideReq(reqId,'Approved',act,from,to,skipOff);
+}
+function saveEditors(){
+ if(!isMaster())return;
+ const e1=$('edPick0').value,e2=$('edPick1').value;
+ if(e1===e2)return alert('Dono editors alag hone chahiye.');
+ state.meta.editorIds=[e1,e2];queueWrite('meta/editorIds',state.meta.editorIds);
+ addAudit(`Updated Editors: ${nm(e1)}, ${nm(e2)}`);render();
+}
+function openSlotPassbook(id){
+ const s=state.slots[id],st=calcStats(id,selectedYear);
+ const ledger=getSlotLedger(id,selectedYear).reverse();
+ openModal(`<h2>📒 ${esc(s.name)} — Passbook (${selectedYear})</h2><div class="muted" style="margin-bottom:8px">Total Points: <b>${st.points}</b> | Leaves (${selectedYear}): <b>${st.leaves}</b></div>
+ ${ledger.map(r=>`<div class="row between" style="padding:5px 0;border-top:1px solid var(--border);font-size:12px"><span><b>${esc(r.date)}</b> — ${esc(r.desc)}</span><span>${r.ptsDelta!==0?`<b>${r.ptsDelta>0?'+':''}${r.ptsDelta} pts</b>`:''}${r.lvDelta!==0?`<span class="badge b-LV">${r.lvDelta>0?'+':''}${r.lvDelta}L</span>`:''}</span></div>`).join('')}
+ <div class="row" style="margin-top:12px"><button class="btn btn-sec" onclick="closeModal()">Close</button></div>`);
+}
+function openSlotEdit(id){
+ if(!isMaster())return;
+ const s=state.slots[id];const yr=Number(regMonth.slice(0,4))||selectedYear;const st=calcStats(id,yr);
+ const cps=Object.entries(s.checkpoints||{}).sort();const ovr=Object.keys(s.baseOverrides||{}).length;
+ openModal(`<h2>Edit Slot ${id.toUpperCase()} — ${esc(s.name)}</h2>
+ <label>Name</label><input id="slName" value="${esc(s.name)}"/>
+ <div class="master-box"><h3 style="color:#5eead4">🎯 Direct Points &amp; Leaves</h3>
+  <div class="grid2"><div><label>Current Total Points</label><input id="slDirectPts" type="number" value="${st.points}"/></div><div><label>Current Leaves (${yr})</label><input id="slDirectLvs" type="number" value="${st.leaves}"/></div></div>
+  <div class="muted" style="margin-top:4px">Yahan jo number daaloge wahi exact balance ban jayega.</div></div>
+ <div class="grid2" style="margin-top:8px"><div><label>Base Cycle Offset (0-20)</label><input id="slOff" type="number" value="${s.cycleOffset}"/></div>
+  <div style="display:flex;align-items:flex-end;padding-bottom:6px"><label class="row"><input type="checkbox" id="slVac" style="width:auto" ${s.isVacant?'checked':''}/> VACANT Slot</label></div></div>
+ ${cps.length||ovr?`<div class="card" style="background:#0f172a;padding:8px;margin-top:10px"><h3>⚠️ Active Series Breaks / Overrides</h3>
+  ${cps.map(([d,i])=>`<div class="row between" style="padding:3px 0"><span class="muted">From ${d} -> ${CYCLE_LABELS[i]||i}</span><button class="btn btn-red btn-xs" onclick="removeCheckpoint('${id}','${d}')">Remove</button></div>`).join('')}
+  ${ovr?`<div class="row between" style="margin-top:4px"><span class="muted">${ovr} single-day base overrides</span><button class="btn btn-red btn-xs" onclick="clearAllBaseOverrides('${id}')">Clear All</button></div>`:''}</div>`:''}
+ <div class="row" style="margin-top:12px"><button class="btn" onclick="saveSlot('${id}',${yr})">Save Slot</button><button class="btn btn-sec" onclick="closeModal()">Cancel</button></div>`);
+}
+function removeCheckpoint(id,d){if(!isMaster())return;if(state.slots[id]?.checkpoints)delete state.slots[id].checkpoints[d];queueWrite(`slots/${id}/checkpoints/${d}`,null);addAudit(`Removed series break ${nm(id)} ${d}`);openSlotEdit(id);}
+function clearAllBaseOverrides(id){if(!isMaster())return;if(!confirm('Is member ke saare manual base overrides clear karne hain?'))return;state.slots[id].baseOverrides={};queueWrite(`slots/${id}/baseOverrides`,null);addAudit(`Cleared base overrides ${nm(id)}`);openSlotEdit(id);}
+function saveSlot(id,yr){
+ if(!isMaster())return;
+ const s=state.slots[id];
+ s.name=$('slName').value.trim()||'VACANT';
+ s.cycleOffset=Number($('slOff').value)||0;
+ s.isVacant=$('slVac').checked;
+ const tp=Number($('slDirectPts').value),tl=Number($('slDirectLvs').value);
+ const raw=calcRawStats(id,yr);
+ if(!Number.isNaN(tp))s.pointsAdj=tp-raw.points;
+ if(!Number.isNaN(tl)){if(!s.leavesAdj||typeof s.leavesAdj!=='object')s.leavesAdj={};s.leavesAdj[yr]=tl-raw.leaves;}
+ queueWrite(`slots/${id}`,clone(s));
+ addAudit(`Updated ${s.name}: Pts=${tp}, L-${yr}=${tl}`);
+ closeModal();render();
+}
+function renderMaster(){
+ const pending=Object.values(state.requests||{}).filter(r=>r.status==='Pending');
+ const audits=Object.values(state.audit||{}).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,25);
+ const editors=state.meta?.editorIds||[];
+ return `
+ <div class="card"><h2>👤 Account &amp; Password</h2><div class="row between"><div>Signed in: <b>${esc(nm(savedUser.slotId))}</b><div class="muted">${isMaster()?'Master Operator (Full Access)':canEdit()?'Rota Editor (Edit + Approve)':'View + Request Only'}</div></div><button class="btn btn-sm" onclick="openAccountModal()">🔑 Password / Sign Out</button></div></div>
+ ${canEdit()?`<div class="card"><h2>🛠️ Quick Tools</h2><div class="row"><button class="btn btn-sm" onclick="openBulkModal()">📆 Bulk Leave</button><button class="btn btn-sec btn-sm" onclick="openSwapModal()">🔀 Swap Shifts</button>${isMaster()?`<button class="btn btn-yellow btn-sm" onclick="openBaseRangeModal()">⚡ Base Series Override</button><button class="btn btn-sec btn-sm" onclick="openNoticeModal()">📢 Notice Board</button>`:''}</div></div>
+ <div class="card"><h2>📨 Pending Requests (${pending.length})</h2>
+  ${pending.length?pending.map(r=>`<div class="row between" style="padding:8px 0;border-top:1px solid var(--border)"><div><b>${esc(r.name)}</b> — ${esc(r.type)} on <b>${esc(fmtReqRange(r))}</b><div class="muted">${esc(r.note||'')}</div></div><div class="row"><button class="btn btn-green btn-sm" onclick="decideReq('${r.id}','Approved')">Approve</button><button class="btn btn-sec btn-sm" onclick="openApproveEdit('${r.id}')">Edit &amp; Approve</button><button class="btn btn-red btn-sm" onclick="decideReq('${r.id}','Rejected')">Reject</button></div></div>`).join(''):'<div class="muted">Koi pending request nahi</div>'}
+ </div>`:''}
+ ${isMaster()?`<div class="card"><h2>👥 Assign 2 Rota Editors</h2><div class="grid2">${[0,1].map(i=>`<div><label>Editor ${i+1}</label><select onchange="saveEditors()" id="edPick${i}">${SLOT_IDS.filter(id=>id!==state.meta.masterId).map(id=>`<option value="${id}" ${editors[i]===id?'selected':''}>${esc(nm(id))}</option>`).join('')}</select></div>`).join('')}</div></div>
+ <div class="card"><div class="row between" style="margin-bottom:6px"><h2 style="margin:0">📊 7 Slots &amp; Yearly Report</h2><select onchange="selectedYear=Number(this.value);render()" style="width:auto">${[2025,2026,2027,2028,2029,2030].map(y=>`<option value="${y}" ${selectedYear===y?'selected':''}>Year ${y}</option>`).join('')}</select></div>
+  ${SLOT_IDS.map(id=>{const s=state.slots[id],st=calcStats(id,selectedYear);return `<div class="row between" style="padding:6px 0;border-top:1px solid var(--border)"><div><b>${esc(s.name)}</b> ${s.isVacant?'<span class="badge b-PH">VACANT</span>':''} <span class="muted">(Pts: <b>${st.points}</b>, L-${selectedYear}: <b>${st.leaves}</b>)</span></div><div class="row"><button class="btn btn-sec btn-xs" onclick="openSlotPassbook('${id}')">Ledger</button><button class="btn btn-sec btn-sm" onclick="openSlotEdit('${id}')">Edit Slot</button></div></div>`;}).join('')}
+ </div>
+ <div class="card"><h2>💾 Backup &amp; Restore</h2><p class="muted">Full JSON backup download karo ya restore karo.</p>
+  <div class="row"><button class="btn btn-sm" onclick="downloadBackup()">⬇️ Download Backup</button><button class="btn btn-sec btn-sm" onclick="document.getElementById('restoreFile').click()">⬆️ Restore Backup</button><input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"/></div></div>`:''}
+ <div class="card"><h2>🔥 Firebase &amp; Refresh</h2><div class="muted">Status: <b>${esc(fbStatusMsg)}</b></div>
+  <div class="row" style="margin-top:8px"><button class="btn btn-sec btn-sm" onclick="openFbModal()">Firebase Config</button><button class="btn btn-amber btn-sm" onclick="forceClearCache()">🧹 Clear Cache &amp; Reload</button></div></div>
+ <div class="card"><h2>🕒 Audit Log (Last 25)</h2>${audits.length?audits.map(a=>`<div class="muted" style="padding:4px 0;border-top:1px solid var(--border)"><b>${esc(a.by)}:</b> ${esc(a.action)} <span style="font-size:10px">(${esc(a.time||'')})</span></div>`).join(''):'<div class="muted">Koi audit entry nahi</div>'}</div>`;
+}
+function downloadBackup(){
+ if(!isMaster())return;
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`ROTA-300-backup-${todayStr()}.json`;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function restoreBackup(input){
+ if(!isMaster())return;
+ const file=input.files?.[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=async()=>{
+  try{
+   const p=JSON.parse(reader.result);
+   if(!p||!p.slots||!p.meta)throw new Error('Invalid backup structure');
+   if(!confirm('Ye Firebase ka current Rota data backup se overwrite karega. Continue?'))return;
+   state={slots:p.slots,meta:p.meta,days:p.days||{},festivals:p.festivals||{},requests:p.requests||{},audit:p.audit||{}};
+   saveLocal();
+   if(db&&isOnlineConnected)await db.ref('/').set(state);
+   else{['slots','meta','days','festivals','requests'].forEach(k=>queueWrite(k,state[k]));}
+   addAudit('Restored full backup from JSON');
+   toast('Backup restored!');render();
+  }catch(e){alert('Restore failed: '+e.message);}
+  input.value='';
+ };
+ reader.readAsText(file);
+}
+function openFbModal(){openModal(`<h2>🔥 Firebase Config JSON</h2><p class="muted">Valid JSON config paste karo:</p><textarea id="fbTxt" rows="7">${fbConfig?esc(JSON.stringify(fbConfig,null,2)):''}</textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="saveFbConfig()">Save &amp; Reload</button><button class="btn btn-sec" onclick="closeModal()">Cancel</button></div>`);}
+function saveFbConfig(){
+ try{const obj=JSON.parse($('fbTxt').value.trim());localStorage.setItem('rota_fb_config',JSON.stringify(obj));location.reload();}
+ catch(e){alert('Invalid JSON format!');}
+}
+/* ================= MAIN RENDER ================= */
+function render(){
+ const app=$('app');if(!app)return;
+ try{
+  if(!savedUser){app.innerHTML=renderLoginGate();updateSyncUI();return;}
+  if(tab==='today')app.innerHTML=renderToday();
+  else if(tab==='register')app.innerHTML=renderRegister();
+  else if(tab==='festivals')app.innerHTML=renderFestivals();
+  else if(tab==='mera')app.innerHTML=renderMera();
+  else app.innerHTML=renderMaster();
+ }catch(err){
+  app.innerHTML=`<div class="card"><div class="alert">Render Error: ${esc(err.message)}</div><button class="btn btn-amber btn-sm" onclick="forceClearCache()">🧹 Clear Cache &amp; Reload</button></div>`;
+ }
+ updateSyncUI();
+}
+window.addEventListener('online',()=>flushOps());
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+updateSyncUI();
+initFirebase();
+render();
+</script>
+</body>
+</html>
