@@ -165,7 +165,34 @@ let tab='today',selDate=todayStr(),regMonth=selDate.slice(0,7),calSyncMonth=regM
 let showAckedAlerts=false,areaDraft={},db=null,auth=null,authReady=false,dbListenerAttached=false,isOnlineConnected=false,fbStatusMsg='Connecting...',loginErrorMsg='',loginBusy=false,lastUndo=null;
 const $=id=>document.getElementById(id);
 const clone=o=>JSON.parse(JSON.stringify(o));
-const nm=id=>state.slots[id]?.name||id;
+const nm=(id,ym)=>slotM(id,ym)?.name||id;
+/* ===== MONTH-WISE SETUP ===== */
+const areaLabel=a=>a==='BREAKER'?'REMARKS':a;
+function ctxMonth(){return tab==='register'?regMonth:selDate.slice(0,7);}
+function monthCfg(ym){const m=state.meta?.months||{};const k=Object.keys(m).filter(x=>x<=ym).sort().pop();return k?m[k]:null;}
+function slotM(id,ym){const s=state.slots[id];const r=toArr(monthCfg(ym||ctxMonth())?.rows).find(x=>x.id===id);return s&&r?{...s,name:r.name,isVacant:!!r.isVacant}:s;}
+function ordIds(ym){const ids=toArr(monthCfg(ym)?.rows).map(r=>r.id).filter(i=>SLOT_IDS.includes(i));return ids.concat(SLOT_IDS.filter(i=>!ids.includes(i)));}
+function monthRows(ym){return ordIds(ym).map(id=>{const s=slotM(id,ym),own=toArr(state.meta?.months?.[ym]?.rows).find(x=>x.id===id);return{id,name:s.name,isVacant:!!s.isVacant,cyc:own?.cyc??''};});}
+function saveMonthRows(ym,rows){if(!state.meta.months)state.meta.months={};state.meta.months[ym]={rows};queueWrite(`meta/months/${ym}`,{rows});}
+function openMonthSetup(){
+ if(!isMaster())return;
+ const rows=monthRows(regMonth);
+ openModal(`<h2>🗓️ Month Setup — ${esc(fmtMonthName(regMonth))}</h2><p class="muted">Position, naam aur off series is month se set honge. Pichhle months nahi badlenge. Points aur leave member ke saath move hote hain.</p>
+ ${rows.map((r,p)=>`<div class="card" style="padding:8px;margin-top:8px"><label>Position ${p+1}: Member</label><select id="msId${p}" onchange="pickMonthMember(${p})">${rows.map(x=>`<option value="${x.id}" ${x.id===r.id?'selected':''}>${esc(x.name)} (${x.id.toUpperCase()})</option>`).join('')}</select>
+ <label>Naam</label><input id="msName${p}" value="${esc(r.name)}"/>
+ <label>1 tareekh se off series</label><select id="msCyc${p}"><option value="">Pehle wali series chalu</option>${CYCLE_LABELS.map((l,i)=>`<option value="${i}" ${String(r.cyc)===String(i)?'selected':''}>${l}</option>`).join('')}</select>
+ <label class="row"><input type="checkbox" id="msVac${p}" style="width:auto" ${r.isVacant?'checked':''}/> VACANT</label></div>`).join('')}
+ <div class="row" style="margin-top:12px"><button class="btn" onclick="saveMonthSetup()">💾 Save Month</button><button class="btn btn-sec" onclick="closeModal()">Cancel</button></div>`);
+}
+function pickMonthMember(p){const id=$('msId'+p).value,r=monthRows(regMonth).find(x=>x.id===id);$('msName'+p).value=r.name;$('msVac'+p).checked=r.isVacant;$('msCyc'+p).value=String(r.cyc);}
+function saveMonthSetup(){
+ if(!isMaster())return;
+ const rows=SLOT_IDS.map((_,p)=>({id:$('msId'+p).value,name:$('msName'+p).value.trim()||'VACANT',isVacant:$('msVac'+p).checked,cyc:$('msCyc'+p).value}));
+ if(new Set(rows.map(r=>r.id)).size!==rows.length)return alert('Ek member do position par nahi ho sakta.');
+ saveMonthRows(regMonth,rows);
+ addAudit(`Month Setup ${fmtMonthName(regMonth)}`,rows.map((r,p)=>`${p+1}. ${r.name}`).join(', '));
+ closeModal();render();toast('Month saved ✅');
+}
 /* ================= HELPERS ================= */
 function toast(m){const t=$('toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2800);}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
@@ -208,7 +235,7 @@ function normalizeArea(v){
  const rawOut=v.outs!==undefined?toArr(v.outs):(v.out?[v.out]:[]);
  return{ins:rawIn.map(parseAreaItem).filter(Boolean),outs:rawOut.map(parseAreaItem).filter(Boolean)};
 }
-function getBaseShift(id,ds){const s=state.slots[id];if(!s)return 'OFF';if(s.baseOverrides&&s.baseOverrides[ds])return s.baseOverrides[ds];let ref=CYCLE_REF_DATE,idx=Number(s.cycleOffset)||0;if(s.checkpoints){const cps=Object.keys(s.checkpoints).filter(d=>d<=ds).sort();if(cps.length){const l=cps[cps.length-1];ref=l;idx=Number(s.checkpoints[l])||0;}}return CYCLE_21[((idx+diffDays(ds,ref))%21+21)%21];}
+function getBaseShift(id,ds){const s=state.slots[id];if(!s)return 'OFF';if(s.baseOverrides&&s.baseOverrides[ds])return s.baseOverrides[ds];let ref=CYCLE_REF_DATE,idx=Number(s.cycleOffset)||0;if(s.checkpoints){const cps=Object.keys(s.checkpoints).filter(d=>d<=ds).sort();if(cps.length){const l=cps[cps.length-1];ref=l;idx=Number(s.checkpoints[l])||0;}}const mm=state.meta?.months||{};for(const k of Object.keys(mm).sort()){const st=k+'-01';if(st>ds)break;const r=toArr(mm[k]?.rows).find(x=>x.id===id);if(r&&r.cyc!==''&&r.cyc!=null&&st>=ref){ref=st;idx=Number(r.cyc);}}return CYCLE_21[((idx+diffDays(ds,ref))%21+21)%21];}
 function isBaseOverridden(id,ds){const s=state.slots[id];return !!(s&&((s.baseOverrides&&s.baseOverrides[ds])||(s.checkpoints&&s.checkpoints[ds]!==undefined)));}
 function getDay(ds){return state.days[ds]||{isPH:false,entries:{},areas:{},ackAlerts:{}};}
 function entryOf(id,ds){const v=state.days[ds]?.entries?.[id];return v?clone(v):{};}
@@ -218,7 +245,7 @@ function formatCellText(id,ds){
  let main=e.leave?e.leave:(e.shiftTo?`${base}->${e.shiftTo}`:base);
  if(base==='OFF'&&!e.leave&&!e.shiftTo&&ots.length>0)main=`OFF(${ots[0].shift})`+(ots[1]?` +${ots[1].shift}`:'');
  else if(!e.leave&&ots.length>0)main+=ots.map(o=>` +${o.shift}`).join('');
- if(e.swapWith&&!e.leave&&state.slots[e.swapWith])main+=` ⇄ ${nm(e.swapWith)}`;
+ if(e.swapWith&&!e.leave&&state.slots[e.swapWith])main+=` ⇄ ${nm(e.swapWith,ds.slice(0,7))}`;
  return{main,ots,e,base};
 }
 function cellStyle(id,ds,isToday,isPH){
@@ -228,21 +255,21 @@ function cellStyle(id,ds,isToday,isPH){
  if(isPH)return{bg:'#fef08a',fg:'#111827'};
  if(isToday)return{bg:'#bfdbfe',fg:'#0c2d4d'};
  const c=SLOT_COL[id];
- if(state.slots[id]?.isVacant)return{bg:c.bg,fg:'#422006'};
+ if(slotM(id,ds.slice(0,7))?.isVacant)return{bg:c.bg,fg:'#422006'};
  if(eff==='OFF'&&!(base==='OFF'&&ots.length>0))return{bg:c.off,fg:'#64748b'};
  return{bg:c.bg,fg:'#0f172a'};
 }
-function calcRawStats(id,ty){
+function calcRawStats(id,ty,upto){
  const s=state.slots[id];if(!s)return{points:0,leaves:0};
  let points=Number(s.openingPoints)||0;let leaves=(Number(ty)===(Number(s.openingYear)||2026))?(Number(s.openingLeaves)||0):0;
  Object.keys(state.days).sort().forEach(d=>{
-  if(d<CYCLE_REF_DATE)return;const day=state.days[d],e=day.entries?.[id];if(!e)return;
+  if(d<CYCLE_REF_DATE||(upto&&d.slice(0,7)>upto))return;const day=state.days[d],e=day.entries?.[id];if(!e)return;
   if((e.leave==='LV'||e.leave==='L')&&!day.isPH){points-=8;if(Number(d.slice(0,4))===Number(ty))leaves+=1;}
   points+=(Array.isArray(e.ots)?e.ots:[]).length*8;
  });
  return{points,leaves};
 }
-function calcStats(id,ty){const s=state.slots[id];if(!s)return{points:0,leaves:0};const r=calcRawStats(id,ty);return{points:r.points+(Number(s.pointsAdj)||0),leaves:r.leaves+(Number(s.leavesAdj?.[ty])||0)};}
+function calcStats(id,ty,upto){const s=state.slots[id];if(!s)return{points:0,leaves:0};const r=calcRawStats(id,ty,upto);return{points:r.points+(Number(s.pointsAdj)||0),leaves:r.leaves+(Number(s.leavesAdj?.[ty])||0)};}
 function getSlotLedger(id,ty){
  const s=state.slots[id];if(!s)return[];
  const rows=[{date:`${Number(s.openingYear)||2026} Opening`,desc:'Opening Balance',ptsDelta:Number(s.openingPoints)||0,lvDelta:(Number(ty)===(Number(s.openingYear)||2026))?(Number(s.openingLeaves)||0):0}];
@@ -260,18 +287,18 @@ function getSlotLedger(id,ty){
 }
 function getMonthlySummary(ym){
  const[yr,mo]=ym.split('-').map(Number);const dim=new Date(yr,mo,0).getDate();
- return SLOT_IDS.map(id=>{
-  const s=state.slots[id];const c={A:0,B:0,C:0,OFF:0,LV:0,OL:0,OT:0};
+ return ordIds(ym).map(id=>{
+  const s=slotM(id,ym);const c={A:0,B:0,C:0,OFF:0,LV:0,OL:0,OT:0};
   for(let d=1;d<=dim;d++){const ds=`${ym}-${String(d).padStart(2,'0')}`;const eff=getEffectiveShift(id,ds);
    if(eff==='LV'||eff==='L')c.LV++;else if(eff==='OL')c.OL++;else if(c[eff]!==undefined)c[eff]++;
    c.OT+=(getDay(ds).entries?.[id]?.ots||[]).length;}
-  const st=calcStats(id,yr);
+  const st=calcStats(id,yr,ym);
   return{id,name:s.name,isVacant:s.isVacant,...c,points:st.points,leaves:st.leaves};
  });
 }
 function getDateAlerts(ds){
  const day=getDay(ds);const counts={A:0,B:0,C:0};
- SLOT_IDS.forEach(id=>{const s=state.slots[id];if(!s||s.isVacant)return;const eff=getEffectiveShift(id,ds);if(counts[eff]!==undefined)counts[eff]++;(day.entries?.[id]?.ots||[]).forEach(o=>{if(counts[o.shift]!==undefined)counts[o.shift]++;});});
+ SLOT_IDS.forEach(id=>{const s=slotM(id,ds.slice(0,7));if(!s||s.isVacant)return;const eff=getEffectiveShift(id,ds);if(counts[eff]!==undefined)counts[eff]++;(day.entries?.[id]?.ots||[]).forEach(o=>{if(counts[o.shift]!==undefined)counts[o.shift]++;});});
  AREAS.forEach(a=>{
   const na=normalizeArea(day.areas?.[a]);
   na.ins.forEach(it=>{if(counts[it.shift]!==undefined)counts[it.shift]++;});
@@ -330,7 +357,7 @@ function planChange(ds,id,entry,partner,P){
   return null;
  }
  if(partner===id)return 'Same member ke saath exchange nahi ho sakta.';
- if(!state.slots[partner]||state.slots[partner].isVacant)return 'VACANT slot ke saath exchange nahi ho sakta.';
+ if(!state.slots[partner]||slotM(partner,ds.slice(0,7)).isVacant)return 'VACANT slot ke saath exchange nahi ho sakta.';
  const pe=getPlanned(ds,partner,P);
  if(pe.leave)return `${nm(partner)} us din leave par hai.`;
  if(partner===oldP){
@@ -535,7 +562,7 @@ function renderToday(){
  const groups={A:[],B:[],C:[],OFF:[],LEAVE:[]};
  const areaOutsByShift={A:[],B:[],C:[]};
  SLOT_IDS.forEach(id=>{
-  const s=state.slots[id];const{main,ots,e}=formatCellText(id,selDate);const eff=getEffectiveShift(id,selDate);
+  const s=slotM(id);const{main,ots,e}=formatCellText(id,selDate);const eff=getEffectiveShift(id,selDate);
   const item={id,s,main,ots,e};
   if(eff==='LV'||eff==='L'||eff==='OL')groups.LEAVE.push(item);
   else if(groups[eff])groups[eff].push(item);
@@ -545,14 +572,14 @@ function renderToday(){
  AREAS.forEach(a=>{
   const na=normalizeArea(day.areas?.[a]);
   na.ins.forEach(it=>{
-   if(groups[it.shift])groups[it.shift].push({id:null,s:{name:it.name,isVacant:false},main:`${AREA_IN_ICON} Area IN (${a})`,ots:[],e:{},isAreaIn:true});
+   if(groups[it.shift])groups[it.shift].push({id:null,s:{name:it.name,isVacant:false},main:`${AREA_IN_ICON} Area IN (${areaLabel(a)})`,ots:[],e:{},isAreaIn:true});
   });
   na.outs.forEach(it=>{
    if(areaOutsByShift[it.shift])areaOutsByShift[it.shift].push({name:it.name,area:a});
   });
  });
  const todayAlerts=getDateAlerts(selDate),upAlerts=getUpcomingAlerts();
- const areaHtml=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return'';return `<div class="chip"><b>${a}:</b> ${na.ins.map(x=>`<span class="ar-in">${AREA_IN_ICON} ${esc(areaItemText(x))}</span>`).join(', ')} ${na.outs.map(x=>`<span class="ar-out">${AREA_OUT_ICON} ${esc(areaItemText(x))}</span>`).join(', ')}</div>`;}).filter(Boolean).join(' ');
+ const areaHtml=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return'';return `<div class="chip"><b>${areaLabel(a)}:</b> ${na.ins.map(x=>`<span class="ar-in">${AREA_IN_ICON} ${esc(areaItemText(x))}</span>`).join(', ')} ${na.outs.map(x=>`<span class="ar-out">${AREA_OUT_ICON} ${esc(areaItemText(x))}</span>`).join(', ')}</div>`;}).filter(Boolean).join(' ');
  const notice=(state.meta?.notice||'').trim();
  const festsToday=Object.values(state.festivals||{}).filter(f=>f.date===selDate);
  return `${notice||isMaster()?`<div class="notice-box"><div class="row between"><b style="color:#7dd3fc">📢 Notice Board</b>${isMaster()?`<button class="btn btn-sec btn-xs" onclick="openNoticeModal()">${notice?'✏️ Edit Notice':'➕ Add Notice'}</button>`:''}</div>${notice?`<div style="margin-top:6px;white-space:pre-wrap">${esc(notice)}</div>`:''}</div>`:''}
@@ -580,19 +607,19 @@ function shareWhatsApp(ds){
  let txt=`*Shift Rota - ${fmtDate(ds)}*${day.isPH?' (PH)':''}\n`;
  ['A','B','C','OFF'].forEach(sh=>{
   const names=[];
-  SLOT_IDS.forEach(id=>{const eff=getEffectiveShift(id,ds);const e=day.entries?.[id]||{};const s=state.slots[id];
+  SLOT_IDS.forEach(id=>{const eff=getEffectiveShift(id,ds);const e=day.entries?.[id]||{};const s=slotM(id);
    if(eff===sh)names.push(s.name+(e.noOt?' [NO OT]':'')+(e.swapWith?` (⇄ ${nm(e.swapWith)})`:''));
    (e.ots||[]).forEach(o=>{if(o.shift===sh)names.push(`${s.name} (+OT ${o.type})`);});});
   AREAS.forEach(a=>{
    const na=normalizeArea(day.areas?.[a]);
-   na.ins.forEach(it=>{if(it.shift===sh)names.push(`${it.name} (+${a} IN)`);});
-   na.outs.forEach(it=>{if(it.shift===sh)names.push(`${it.name} (-${a} OUT)`);});
+   na.ins.forEach(it=>{if(it.shift===sh)names.push(`${it.name} (+${areaLabel(a)} IN)`);});
+   na.outs.forEach(it=>{if(it.shift===sh)names.push(`${it.name} (-${areaLabel(a)} OUT)`);});
   });
   txt+=`\n*${sh}:* ${names.length?names.join(', '):'-'}`;
  });
  const lvs=SLOT_IDS.filter(id=>['LV','L','OL'].includes(getEffectiveShift(id,ds))).map(id=>`${nm(id)} (${getEffectiveShift(id,ds)})`);
  if(lvs.length)txt+=`\n*Leave:* ${lvs.join(', ')}`;
- const areaLines=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return'';return `${a}: ${na.ins.length?`IN[${na.ins.map(areaItemText).join(', ')}] `:''}${na.outs.length?`OUT[${na.outs.map(areaItemText).join(', ')}]`:''}`;}).filter(Boolean);
+ const areaLines=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return'';return `${areaLabel(a)}: ${na.ins.length?`IN[${na.ins.map(areaItemText).join(', ')}] `:''}${na.outs.length?`OUT[${na.outs.map(areaItemText).join(', ')}]`:''}`;}).filter(Boolean);
  if(areaLines.length)txt+=`\n\n*Areas:*\n`+areaLines.join('\n');
  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
 }
@@ -613,7 +640,7 @@ function shareDayPhoto(ds){
  const day=getDay(ds);const groups={A:[],B:[],C:[],OFF:[],LEAVE:[]};
  const outCount={A:0,B:0,C:0};
  SLOT_IDS.forEach(id=>{
-  const s=state.slots[id];const{main,ots,e}=formatCellText(id,ds);const eff=getEffectiveShift(id,ds);
+  const s=slotM(id);const{main,ots,e}=formatCellText(id,ds);const eff=getEffectiveShift(id,ds);
   const tags=[];if(e.noOt)tags.push('NO OT');if(e.note)tags.push(e.note);
   const label=`${s.name} (${main})${tags.length?' ['+tags.join(' | ')+']':''}`;
   if(eff==='LV'||eff==='L'||eff==='OL')groups.LEAVE.push({text:label});
@@ -626,7 +653,7 @@ function shareDayPhoto(ds){
   na.ins.forEach(it=>{if(groups[it.shift])groups[it.shift].push({text:`${it.name} (+Area IN ${a})`,ot:true});});
   na.outs.forEach(it=>{if(groups[it.shift]){outCount[it.shift]++;groups[it.shift].push({text:`${it.name} (-Area OUT ${a})`,out:true});}});
  });
- const areaLines=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return null;const p=[];if(na.ins.length)p.push('IN: '+na.ins.map(areaItemText).join(', '));if(na.outs.length)p.push('OUT: '+na.outs.map(areaItemText).join(', '));return `${a} -> ${p.join(' | ')}`;}).filter(Boolean);
+ const areaLines=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);if(!na.ins.length&&!na.outs.length)return null;const p=[];if(na.ins.length)p.push('IN: '+na.ins.map(areaItemText).join(', '));if(na.outs.length)p.push('OUT: '+na.outs.map(areaItemText).join(', '));return `${areaLabel(a)} -> ${p.join(' | ')}`;}).filter(Boolean);
  const notice=(state.meta?.notice||'').trim();
  const festsToday=Object.values(state.festivals||{}).filter(f=>f.date===ds).map(f=>f.name);
  const W=1080;let totalH=150;if(notice)totalH+=78;
@@ -695,12 +722,12 @@ function jumpToToday(){
 function renderRegister(){
  const[yr,mo]=regMonth.split('-').map(Number);
  const dim=new Date(yr,mo,0).getDate();const today=todayStr();
- const headers=SLOT_IDS.map(id=>{
-  const s=state.slots[id],st=calcStats(id,yr);
+ const headers=ordIds(regMonth).map(id=>{
+  const s=slotM(id),st=calcStats(id,yr,regMonth);
   const click=isMaster()?`onclick="openSlotEdit('${id}')"`:'';
   return `<th class="th-name" ${click} style="background:${SLOT_COL[id].head}"><div class="sub-num">${st.points} / ${st.leaves}</div><div>${esc(s.name)}${s.isVacant?'<span class="vac-tag">VAC</span>':''}</div></th>`;
  }).join('');
- const areaHead=AREAS.map((a,i)=>`<th style="background:${AREA_COL[i].head}">${a}</th>`).join('');
+ const areaHead=AREAS.map((a,i)=>`<th style="background:${AREA_COL[i].head}">${areaLabel(a)}</th>`).join('');
  let rows='';
  for(let d=1;d<=dim;d++){
   const ds=`${regMonth}-${String(d).padStart(2,'0')}`;
@@ -709,7 +736,7 @@ function renderRegister(){
    const hasAny=SLOT_IDS.some(id=>{const e=day.entries?.[id];return e&&(e.leave||(e.ots&&e.ots.length)||e.shiftTo||e.noOt||e.swapWith);});
    if(!hasAny&&!isPH)continue;
   }
-  const cells=SLOT_IDS.map(id=>{
+  const cells=ordIds(regMonth).map(id=>{
    const{main,ots,e}=formatCellText(id,ds);const eff=getEffectiveShift(id,ds);
    const st=cellStyle(id,ds,isT,isPH);
    const otInfo=ots.map(o=>o.type).join(',');
@@ -745,6 +772,7 @@ function renderRegister(){
   </div>
   <div class="more-row" id="regMore">
    ${isMaster()?`<button class="btn btn-yellow btn-sm" onclick="openBaseRangeModal()">⚡ Base Series</button>`:''}
+   ${isMaster()?`<button class="btn btn-yellow btn-sm" onclick="openMonthSetup()">🗓️ Month Setup</button>`:''}
    <button class="btn btn-sec btn-sm" onclick="exportMonthCsv()">📥 Export CSV</button>
    <button class="btn btn-sec btn-sm" onclick="window.print()">🖨️ Print</button>
   </div>
@@ -776,7 +804,7 @@ function shareMonthPhoto(){
  for(let d=1;d<=dim;d++){
   const ds=`${regMonth}-${String(d).padStart(2,'0')}`;const day=getDay(ds);const isPH=!!day.isPH,isT=ds===today;
   let maxL=1;
-  const slotCells=SLOT_IDS.map(id=>{
+  const slotCells=ordIds(regMonth).map(id=>{
    const{main,ots,e}=formatCellText(id,ds);
    const lines=[{txt:main,b:true}];
    if(isBaseOverridden(id,ds))lines.push({txt:'*BASE',sm:true});
@@ -807,8 +835,8 @@ function shareMonthPhoto(){
  const clip=(t,mw)=>{let s=String(t);if(ctx.measureText(s).width<=mw)return s;while(s.length>1&&ctx.measureText(s+'...').width>mw)s=s.slice(0,-1);return s+'...';};
  let y=titleH,x=padX;
  cellBox(x,y,colW[0],headH,'#e2e8f0');ctx.fillStyle='#0f172a';ctx.textAlign='center';ctx.font='bold 21px system-ui, sans-serif';ctx.fillText('Date / Day',x+colW[0]/2,y+40);x+=colW[0];
- SLOT_IDS.forEach((id,i)=>{const w=colW[i+1];cellBox(x,y,w,headH,SLOT_COL[id].head);ctx.fillStyle='#0f172a';ctx.font='bold 21px system-ui, sans-serif';ctx.fillText(clip(nm(id)+(state.slots[id].isVacant?' (V)':''),w-10),x+w/2,y+40);x+=w;});
- AREAS.forEach((a,i)=>{const w=colW[8+i];cellBox(x,y,w,headH,AREA_COL[i].head);ctx.fillStyle='#0f172a';ctx.font='bold 20px system-ui, sans-serif';ctx.fillText(a,x+w/2,y+40);x+=w;});
+ ordIds(regMonth).forEach((id,i)=>{const w=colW[i+1];cellBox(x,y,w,headH,SLOT_COL[id].head);ctx.fillStyle='#0f172a';ctx.font='bold 21px system-ui, sans-serif';ctx.fillText(clip(nm(id)+(slotM(id).isVacant?' (V)':''),w-10),x+w/2,y+40);x+=w;});
+ AREAS.forEach((a,i)=>{const w=colW[8+i];cellBox(x,y,w,headH,AREA_COL[i].head);ctx.fillStyle='#0f172a';ctx.font='bold 20px system-ui, sans-serif';ctx.fillText(areaLabel(a),x+w/2,y+40);x+=w;});
  y+=headH;
  rows.forEach(r=>{
   let cx=padX;
@@ -853,11 +881,11 @@ function shareMonthPhoto(){
 function exportMonthCsv(){
  const[yr,mo]=regMonth.split('-').map(Number);const dim=new Date(yr,mo,0).getDate();
  const q=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
- const header=['Date','PH',...SLOT_IDS.map(id=>nm(id)),...AREAS];
+ const header=['Date','PH',...ordIds(regMonth).map(id=>nm(id)),...AREAS.map(areaLabel)];
  const lines=[header.map(q).join(',')];
  for(let d=1;d<=dim;d++){
   const ds=`${regMonth}-${String(d).padStart(2,'0')}`;const day=getDay(ds);
-  const sc=SLOT_IDS.map(id=>{const{main,ots,e}=formatCellText(id,ds);const p=[main];if(ots.length)p.push('(+'+ots.map(o=>o.type).join(',')+')');if(e.noOt)p.push('NO OT');if(e.note)p.push('('+e.note+')');return p.join(' ');});
+  const sc=ordIds(regMonth).map(id=>{const{main,ots,e}=formatCellText(id,ds);const p=[main];if(ots.length)p.push('(+'+ots.map(o=>o.type).join(',')+')');if(e.noOt)p.push('NO OT');if(e.note)p.push('('+e.note+')');return p.join(' ');});
   const ac=AREAS.map(a=>{const na=normalizeArea(day.areas?.[a]);const p=[];if(na.ins.length)p.push('IN: '+na.ins.map(areaItemText).join('; '));if(na.outs.length)p.push('OUT: '+na.outs.map(areaItemText).join('; '));return p.join(' | ');});
   lines.push([fmtDate(ds),day.isPH?'PH':'',...sc,...ac].map(q).join(','));
  }
@@ -876,13 +904,13 @@ async function sendMonthPdf(){
  const monthLabel=fmtMonthName(regMonth),today=todayStr();
  doc.setFontSize(13);doc.text(`Shift Rota Register — ${monthLabel}`,10,10);
  doc.setFontSize(8);doc.text(`Generated: ${new Date().toLocaleString('en-IN')}`,230,10);
- const head=[['Date / Day',...SLOT_IDS.map(id=>`${nm(id)}\n(${calcStats(id,yr).points}/${calcStats(id,yr).leaves})`),...AREAS]];
+ const head=[['Date / Day',...ordIds(regMonth).map(id=>`${nm(id)}\n(${calcStats(id,yr,regMonth).points}/${calcStats(id,yr,regMonth).leaves})`),...AREAS.map(areaLabel)]];
  const body=[],meta=[];
  for(let d=1;d<=dim;d++){
   const ds=`${regMonth}-${String(d).padStart(2,'0')}`;const day=getDay(ds);const isT=ds===today,isPH=!!day.isPH;
   const row=[fmtDate(ds)+(isT?' [TODAY]':'')+(isPH?' [PH]':'')];
   const cs=[];
-  SLOT_IDS.forEach(id=>{const{main,ots,e}=formatCellText(id,ds);const l=[main.replace('⇄','<>')];if(ots.length)l.push(ots.map(o=>o.type).join(','));if(e.noOt)l.push('NO OT');row.push(l.join('\n'));cs.push(cellStyle(id,ds,isT,isPH));});
+  ordIds(regMonth).forEach(id=>{const{main,ots,e}=formatCellText(id,ds);const l=[main.replace('⇄','<>')];if(ots.length)l.push(ots.map(o=>o.type).join(','));if(e.noOt)l.push('NO OT');row.push(l.join('\n'));cs.push(cellStyle(id,ds,isT,isPH));});
   AREAS.forEach(a=>{const na=normalizeArea(day.areas?.[a]);const l=[];na.ins.forEach(x=>l.push('IN: '+areaItemText(x)));na.outs.forEach(x=>l.push('OUT: '+areaItemText(x)));row.push(l.join('\n'));});
   body.push(row);meta.push({isPH,isT,isSun:isSunday(ds),cs});
  }
@@ -893,7 +921,7 @@ async function sendMonthPdf(){
   didParseCell:function(data){
    if(data.section==='head'){
     const i=data.column.index;
-    const hc=i===0?'#e2e8f0':(i<=7?SLOT_COL[SLOT_IDS[i-1]].head:AREA_COL[i-8].head);
+    const hc=i===0?'#e2e8f0':(i<=7?SLOT_COL[ordIds(regMonth)[i-1]].head:AREA_COL[i-8].head);
     data.cell.styles.fillColor=hexRgb(hc);return;
    }
    const m=meta[data.row.index];if(!m)return;
@@ -967,16 +995,16 @@ function updatePreview(){
 }
 function openEditCell(id,ds){
  window._ed={id,ds};
- const s=state.slots[id];const e=getDay(ds).entries?.[id]||{};
+ const s=slotM(id);const e=getDay(ds).entries?.[id]||{};
  const dis=canEdit()?'':'disabled';
  const base=getBaseShift(id,ds);
  const ots=Array.isArray(e.ots)?e.ots:[];
  const leaveV=e.leave==='L'?'LV':(e.leave||'');
  const shiftV=e.swapWith?'':(e.shiftTo||'');
  const partnerV=e.swapWith||'';
- const memberOpts=['VOT','EOT',...SLOT_IDS.filter(x=>!state.slots[x].isVacant).map(nm)];
+ const memberOpts=['VOT','EOT','Adjust OT','Remarks',...SLOT_IDS.filter(x=>!slotM(x).isVacant).map(nm)];
  const otBlock=idx=>{const cur=ots[idx]||{shift:'',type:'VOT'};return `<div class="grid2" style="margin-top:6px"><div><label>OT ${idx+1} Shift</label><select id="otShift${idx}" ${dis}><option value="">None</option>${['A','B','C'].map(sh=>`<option value="${sh}" ${cur.shift===sh?'selected':''}>+${sh}</option>`).join('')}</select></div><div><label>OT ${idx+1} Type</label><select id="otType${idx}" ${dis}>${memberOpts.map(t=>`<option value="${esc(t)}" ${cur.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div></div>`;};
- const partnerOpts=`<option value="">-- Koi nahi --</option>`+SLOT_IDS.filter(x=>x!==id&&!state.slots[x].isVacant).map(x=>`<option value="${x}" ${partnerV===x?'selected':''}>${esc(nm(x))} (${getEffectiveShift(x,ds)})</option>`).join('');
+ const partnerOpts=`<option value="">-- Koi nahi --</option>`+SLOT_IDS.filter(x=>x!==id&&!slotM(x).isVacant).map(x=>`<option value="${x}" ${partnerV===x?'selected':''}>${esc(nm(x))} (${getEffectiveShift(x,ds)})</option>`).join('');
  const curBaseOvr=s.baseOverrides?.[ds]||'';
  const curCp=s.checkpoints?.[ds]!==undefined?String(s.checkpoints[ds]):'';
  openModal(`
@@ -1150,7 +1178,7 @@ function renderAreasModal(ds){
  openModal(`<h2>🏭 Area Movement — ${fmtDate(ds)}</h2><p class="muted">Shift A/B/C select karne par Incoming (+1) aur Outgoing (-1) actual rota shift count me count hoga.</p>
  ${AREAS.map(a=>{
   const cur=areaDraft[a]||{ins:[],outs:[]};
-  return `<div class="card" style="padding:10px;background:#0f172a"><b>${a}</b>
+  return `<div class="card" style="padding:10px;background:#0f172a"><b>${areaLabel(a)}</b>
   <div style="margin-top:6px"><label>${AREA_IN_ICON} Incoming (${cur.ins.length})</label>
    <div class="row" style="margin-bottom:6px">${listHtml(a,'ins')}</div>
    ${addRow(a,'ins','in_'+a,'inShift_'+a)}
@@ -1213,7 +1241,7 @@ function togglePH(ds,skipConfirm){
 function getDateLiveBreakdown(ds){
  const day=getDay(ds);const onLeave=[],doubleDuty=[];const shifts={A:[],B:[],C:[],OFF:[]};
  SLOT_IDS.forEach(id=>{
-  const s=state.slots[id];if(!s||s.isVacant)return;
+  const s=slotM(id);if(!s||s.isVacant)return;
   const eff=getEffectiveShift(id,ds);
   const ots=Array.isArray(day.entries?.[id]?.ots)?day.entries[id].ots:[];
   if(eff==='LV'||eff==='L'||eff==='OL')onLeave.push(`${s.name} (${eff})`);
@@ -1222,7 +1250,7 @@ function getDateLiveBreakdown(ds){
  });
  AREAS.forEach(a=>{
   const na=normalizeArea(day.areas?.[a]);
-  na.ins.forEach(it=>{if(shifts[it.shift])shifts[it.shift].push(`${it.name} (+${a})`);});
+  na.ins.forEach(it=>{if(shifts[it.shift])shifts[it.shift].push(`${it.name} (+${areaLabel(a)})`);});
  });
  return{onLeave,doubleDuty,shifts,isPH:!!day.isPH};
 }
@@ -1280,7 +1308,7 @@ function openFestModal(festId){
  const defDate=f?.date||`${selectedYear}-11-01`;
  const yr=Number(defDate.slice(0,4))||selectedYear;
  const lyL=new Set(f?.lastYearLeaves||[]),lyO=new Set(f?.lastYearOTs||[]);
- const members=SLOT_IDS.map(id=>state.slots[id]).filter(s=>s&&!s.isVacant);
+ const members=SLOT_IDS.map(id=>slotM(id)).filter(s=>s&&!s.isVacant);
  openModal(`<h2>${f?'Edit Festival':'Add Festival'}</h2>
  <label>Festival Name</label><input id="fName" value="${esc(f?.name||'')}" placeholder="e.g. Diwali, Holi"/>
  <label style="margin-top:8px">Date (${yr})</label><input type="date" id="fDate" value="${defDate}"/>
@@ -1333,7 +1361,7 @@ function deleteFestival(festId){
 /* ================= CALENDAR (.ics) ================= */
 function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
 function downloadMemberIcs(id,ym){
- const s=state.slots[id];if(!s)return;
+ const s=slotM(id,ym);if(!s)return;
  const[yr,mo]=ym.split('-').map(Number);const dim=new Date(yr,mo,0).getDate();
  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ROTA 300//Shift Rota Manager//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',`X-WR-CALNAME:${icsEsc(s.name+' Shift Rota ('+fmtMonthName(ym)+')')}`];
@@ -1462,7 +1490,7 @@ function openSlotPassbook(id){
 }
 function openSlotEdit(id){
  if(!isMaster())return;
- const s=state.slots[id];const yr=Number(regMonth.slice(0,4))||selectedYear;const st=calcStats(id,yr);
+ const s=slotM(id,regMonth);const yr=Number(regMonth.slice(0,4))||selectedYear;const st=calcStats(id,yr,regMonth);
  const cps=Object.entries(s.checkpoints||{}).sort();const ovr=Object.keys(s.baseOverrides||{}).length;
  openModal(`<h2>Edit Slot ${id.toUpperCase()} — ${esc(s.name)}</h2>
  <label>Name</label><input id="slName" value="${esc(s.name)}"/>
@@ -1481,15 +1509,16 @@ function clearAllBaseOverrides(id){if(!isMaster())return;if(!confirm('Is member 
 function saveSlot(id,yr){
  if(!isMaster())return;
  const s=state.slots[id];
- s.name=$('slName').value.trim()||'VACANT';
+ const mName=$('slName').value.trim()||'VACANT';
  s.cycleOffset=Number($('slOff').value)||0;
- s.isVacant=$('slVac').checked;
+ const mVac=$('slVac').checked;
+ saveMonthRows(regMonth,monthRows(regMonth).map(r=>r.id===id?{...r,name:mName,isVacant:mVac}:r));
  const tp=Number($('slDirectPts').value),tl=Number($('slDirectLvs').value);
- const raw=calcRawStats(id,yr);
+ const raw=calcRawStats(id,yr,regMonth);
  if(!Number.isNaN(tp))s.pointsAdj=tp-raw.points;
  if(!Number.isNaN(tl)){if(!s.leavesAdj||typeof s.leavesAdj!=='object')s.leavesAdj={};s.leavesAdj[yr]=tl-raw.leaves;}
  queueWrite(`slots/${id}`,clone(s));
- addAudit(`Updated ${s.name}: Pts=${tp}, L-${yr}=${tl}`);
+ addAudit(`Updated ${mName}: Pts=${tp}, L-${yr}=${tl}`);
  closeModal();render();
 }
 function renderMaster(){
