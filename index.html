@@ -1678,5 +1678,111 @@ openMonthSetup=function(){
 };
 })();
 </script>
+<script>
+/* ===== ADD-ON v3: member ledger (month-wise) + audit log backup ===== */
+/* Schema (purana data jaisa ka taisa; sirf naye keys jodte hain):
+   meta/months/YYYY-MM/rows[col] = {id:slot, mid:member, name, isVacant, cyc}  (key = effectiveFromMonth)
+   meta/members/{mid} = {name}
+   meta/adj/{mid}/{YYYY-MM} = {points, leaves}   (us mahine se lagne wala delta)
+   Migration: purani row me mid nahi ho to mid = slot id. Purana opening/adj waisa hi rehta hai. */
+(function(){
+const rowsAt=ym=>toArr(monthCfg(ym)?.rows);
+const midAt=(sid,ym)=>rowsAt(ym).find(r=>r.id===sid)?.mid||sid;
+function slotOf(mid,ym){
+ const rows=rowsAt(ym);
+ if(!rows.length)return state.slots[mid]&&!state.slots[mid].isVacant?mid:null;
+ const r=rows.find(x=>(x.mid||x.id)===mid&&!x.isVacant);return r?r.id:null;
+}
+function ledger(mid,ty,upto){
+ const s=state.slots[mid]||{},oy=Number(s.openingYear)||2026,out=[];
+ const add=(date,desc,p,l)=>out.push({date,desc,ptsDelta:p,lvDelta:l});
+ if(state.slots[mid]){
+  add(oy+' Opening','Opening Balance',Number(s.openingPoints)||0,Number(ty)===oy?Number(s.openingLeaves)||0:0);
+  const p=Number(s.pointsAdj)||0,l=Number(s.leavesAdj?.[ty])||0;if(p||l)add('Manual Adj.','Purana adjustment',p,l);
+ }
+ Object.keys(state.days).sort().forEach(d=>{
+  const ym=d.slice(0,7);if(d<CYCLE_REF_DATE||(upto&&ym>upto))return;
+  const sid=slotOf(mid,ym),day=state.days[d],e=sid&&day.entries?.[sid];if(!e)return;
+  const inYear=Number(d.slice(0,4))===Number(ty),ots=Array.isArray(e.ots)?e.ots:[];
+  let p=ots.length*8,l=0;const tags=ots.map(o=>`+${o.shift} OT`);
+  if((e.leave==='LV'||e.leave==='L')&&!day.isPH){p-=8;if(inYear)l=1;tags.push('LV');}
+  if(p||l)add(d,tags.join(', '),p,l);
+ });
+ const adj=state.meta?.adj?.[mid]||{};
+ Object.keys(adj).sort().forEach(ym=>{if(upto&&ym>upto)return;add(ym,'Master adjustment',Number(adj[ym].points)||0,Number(ym.slice(0,4))===Number(ty)?Number(adj[ym].leaves)||0:0);});
+ return out;
+}
+const total=(rows)=>rows.reduce((t,r)=>({points:t.points+r.ptsDelta,leaves:t.leaves+r.lvDelta}),{points:0,leaves:0});
+calcStats=function(sid,ty,upto){
+ const ym=upto||todayStr().slice(0,7);
+ if(slotM(sid,ym)?.isVacant)return{points:0,leaves:0};
+ return total(ledger(midAt(sid,ym),ty,upto));
+};
+getSlotLedger=function(sid,ty){const ym=todayStr().slice(0,7);return slotM(sid,ym)?.isVacant?[]:ledger(midAt(sid,ym),ty);};
+window.getMonthHeader=function(monthKey,columnIndex){
+ const sid=ordIds(monthKey)[columnIndex],s=slotM(sid,monthKey);
+ return{slotId:sid,memberId:s.isVacant?null:midAt(sid,monthKey),name:s.name,isVacant:!!s.isVacant,...calcStats(sid,Number(monthKey.slice(0,4)),monthKey)};
+};
+function members(){
+ const m={};SLOT_IDS.forEach(i=>{if(!state.slots[i].isVacant)m[i]={name:state.slots[i].name};});
+ Object.values(state.meta.months||{}).forEach(c=>toArr(c.rows).forEach(r=>{if(!r.isVacant)m[r.mid||r.id]={name:r.name};}));
+ return{...m,...(state.meta.members||{})};
+}
+/* Reassignment mutation: same month dobara save karne par wahi record overwrite hota hai */
+saveMonthRows=function(ym,rows){
+ const all=members(),prev=rowsAt(ym);
+ const out=rows.map((r,i)=>{
+  const old=prev.find(x=>x.id===r.id),oldMid=old?.mid||r.id;
+  const wasVac=old?!!old.isVacant:!!state.slots[r.id].isVacant;
+  let mid=oldMid;
+  if(!r.isVacant){
+   const hit=Object.keys(all).find(k=>all[k].name.toLowerCase()===r.name.toLowerCase());
+   if(hit)mid=hit;else if(wasVac)mid='m'+Date.now()+i;
+   all[mid]={name:r.name};
+  }
+  return{...r,mid};
+ });
+ const used=out.filter(r=>!r.isVacant).map(r=>r.mid);
+ if(new Set(used).size!==used.length){alert('Ek member do column me nahi ho sakta. Save nahi hua.');return;}
+ if(!state.meta.months)state.meta.months={};
+ state.meta.months[ym]={rows:out};state.meta.members=all;
+ queueWrite(`meta/months/${ym}`,{rows:out});queueWrite('meta/members',all);
+};
+saveSlot=function(sid,yr){
+ if(!isMaster())return;
+ const s=state.slots[sid],name=$('slName').value.trim()||'VACANT',vac=$('slVac').checked,ym=regMonth;
+ const tp=Number($('slDirectPts').value),tl=Number($('slDirectLvs').value),before=calcStats(sid,yr,ym);
+ s.cycleOffset=Number($('slOff').value)||0;queueWrite(`slots/${sid}/cycleOffset`,s.cycleOffset);
+ saveMonthRows(ym,monthRows(ym).map(r=>r.id===sid?{...r,name,isVacant:vac}:r));
+ if(!vac&&(tp!==before.points||tl!==before.leaves)){
+  const mid=midAt(sid,ym),now=calcStats(sid,yr,ym),old=state.meta.adj?.[mid]?.[ym]||{points:0,leaves:0};
+  const v={points:(Number(old.points)||0)+tp-now.points,leaves:(Number(old.leaves)||0)+tl-now.leaves};
+  applyLocalPath(`meta/adj/${mid}/${ym}`,v);queueWrite(`meta/adj/${mid}/${ym}`,v);
+ }
+ addAudit(`Updated ${name} (${ym} se): Pts=${tp}, L=${tl}`);closeModal();render();
+};
+/* Audit log: is device par bhi copy, aur cloud test button */
+const KEY='rota_audit_local',read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return{};}};
+const oldAdd=addAudit;
+addAudit=function(a,d){
+ oldAdd(a,d);
+ const last=Object.values(state.audit).sort((x,y)=>y.ts-x.ts)[0];if(!last)return;
+ const l=Object.values({...read(),[last.id]:last}).sort((x,y)=>y.ts-x.ts).slice(0,50);
+ try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(l.map(e=>[e.id,e]))));}catch(e){}
+};
+window.testAudit=function(){
+ if(!db)return alert('Firebase connected nahi hai.');
+ const r=db.ref('audit/test'+Date.now());
+ r.set({by:nm(savedUser.slotId),action:'Audit test',ts:Date.now(),time:new Date().toLocaleString('en-IN')})
+  .then(()=>alert('Cloud audit write OK ✅')).catch(e=>alert('Audit write fail: '+e.message));
+};
+const oldM=renderMaster;
+renderMaster=function(){
+ const cloud=state.audit;state.audit={...read(),...cloud};
+ const h=oldM();state.audit=cloud;
+ return h+'<div class="card"><button class="btn btn-sec btn-sm" onclick="testAudit()">🧪 Audit Log Test</button></div>';
+};
+})();
+</script>
 </body>
 </html>
