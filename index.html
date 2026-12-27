@@ -1593,5 +1593,90 @@ updateSyncUI();
 initFirebase();
 render();
 </script>
+<script>
+/* ===== ADD-ON: Shift Change Request + member ke saath Points/Leave move ===== */
+(function(){
+
+/* Shift change: lene wala request bhejta hai, dene wala (saamne wala member) approve karta hai */
+const WAIT='Swap Pending';
+const incoming=()=>savedUser?Object.values(state.requests||{}).filter(r=>r.status===WAIT&&r.partnerId===savedUser.slotId):[];
+const oldMera=renderMera;
+renderMera=function(){
+ const me=savedUser.slotId,t=todayStr();
+ const opts=SLOT_IDS.filter(id=>id!==me&&!slotM(id,t.slice(0,7)).isVacant).map(id=>`<option value="${id}">${esc(nm(id,t.slice(0,7)))}</option>`).join('');
+ const inbox=incoming().map(r=>`<div style="padding:8px 0;border-top:1px solid var(--border)"><b>${esc(r.name)}</b> aapki shift lena chahta hai: <b>${esc(fmtReqRange(r))}</b><div class="muted">${esc(r.note||'')}</div><div class="row" style="margin-top:6px"><button class="btn btn-green btn-sm" onclick="decideSwap('${r.id}',true)">Approve</button><button class="btn btn-red btn-sm" onclick="decideSwap('${r.id}',false)">Reject</button></div></div>`).join('');
+ return (inbox?`<div class="card"><h2>🔔 Shift Change — aapka approval chahiye</h2>${inbox}</div>`:'')+
+ `<div class="card"><h2>🔀 Shift Change Request</h2>
+ <label>Kiski shift leni hai</label><select id="swWith">${opts}</select>
+ <div class="grid2" style="margin-top:8px"><div><label>From Date</label><input id="swFrom" type="date" value="${t}" onchange="if($('swTo').value<this.value)$('swTo').value=this.value"/></div><div><label>To Date</label><input id="swTo" type="date" value="${t}"/></div></div>
+ <div style="margin-top:8px"><label>Reason</label><input id="swNote"/></div>
+ <button class="btn" style="margin-top:10px" onclick="sendSwap()">Send Request</button></div>`+oldMera();
+};
+window.sendSwap=function(){
+ const me=savedUser.slotId,partnerId=$('swWith').value,from=$('swFrom').value,to=$('swTo').value;
+ if(!partnerId||!from||!to||from>to||from<todayStr())return alert('Member aur sahi dates chuno (aaj ya aage ki).');
+ if(diffDays(to,from)+1>31)return alert('Maximum 31 din ek request me.');
+ const id='r'+Date.now();
+ const req={id,slotId:me,name:nm(me),partnerId,date:from,toDate:to,type:'SHIFT CHANGE',note:$('swNote').value.trim(),status:WAIT,ts:Date.now()};
+ state.requests[id]=req;queueWrite(`requests/${id}`,req);
+ addAudit(`${req.name} ne ${nm(partnerId)} se shift change maanga`,fmtReqRange(req));
+ toast('Request sent!');render();
+};
+window.decideSwap=function(reqId,ok){
+ const r=state.requests[reqId];
+ if(!r||r.status!==WAIT||r.partnerId!==savedUser.slotId)return;
+ const P={};let done=0,why='';
+ if(ok){
+  for(let ds=r.date;ds<=r.toDate;ds=addDays(ds,1)){
+   if(ds<todayStr())continue;
+   const cur=getPlanned(ds,r.slotId,P);
+   const err=planChange(ds,r.slotId,{...cur,ots:cur.ots||[]},r.partnerId,P);
+   if(err)why=err;else done++;
+  }
+  if(!done)return alert(why||'Ye dates nikal chuki hain.');
+ }
+ r.status=ok?'Approved':'Rejected';queueWrite(`requests/${reqId}/status`,r.status);
+ if(ok)commitPlan(P,`Shift change ${r.name} ↔ ${nm(r.partnerId)} (${done} din)`);
+ else addAudit(`Shift change rejected: ${r.name}`,fmtReqRange(r));
+ toast(ok?`Approved (${done} din)`:'Rejected');render();
+};
+const oldSync=updateSyncUI;
+updateSyncUI=function(){
+ oldSync();
+ const btn=$('nav-mera');if(!btn)return;
+ let b=$('swapBadge');
+ if(!b){b=document.createElement('span');b.id='swapBadge';b.className='nav-badge';btn.appendChild(b);}
+ const n=incoming().length;b.textContent=n;b.style.display=n?'inline-block':'none';
+};
+
+/* Month Setup: member ko doosre column me chuno to dono swap honge,
+   points aur leave member ke saath jayenge */
+const positions=()=>SLOT_IDS.map((_,i)=>i);
+const oldPick=pickMonthMember;
+pickMonthMember=function(p){
+ const id=$('msId'+p).value;
+ const q=positions().find(i=>i!==p&&$('msId'+i).value===id);
+ if(q!==undefined){
+  const used=positions().map(i=>$('msId'+i).value);
+  $('msId'+q).value=SLOT_IDS.find(s=>!used.includes(s));
+  oldPick(q);
+ }
+ oldPick(p);
+};
+const oldSetup=openMonthSetup;
+openMonthSetup=function(){
+ oldSetup();
+ if(!isMaster())return;
+ positions().forEach(p=>{
+  const input=$('msName'+p);
+  input.addEventListener('change',()=>{
+   const name=input.value.trim().toLowerCase();
+   const m=monthRows(regMonth).find(x=>!x.isVacant&&x.name.toLowerCase()===name);
+   if(m&&m.id!==$('msId'+p).value){$('msId'+p).value=m.id;pickMonthMember(p);}
+  });
+ });
+};
+})();
+</script>
 </body>
 </html>
