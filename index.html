@@ -2168,7 +2168,8 @@ const person=i=>!slotM(i,G.ym).isVacant;
 const ent=(d,i)=>getDay(d).entries?.[i]||{};
 const onLeave=(d,i)=>['LV','L','OL'].includes(getEffectiveShift(i,d));
 const otsOf=(d,i)=>[...(ent(d,i).ots||[]).map(o=>o.shift),...G.picks.filter(p=>p.d===d&&p.id===i).map(p=>p.sh)];
-const own=(d,i)=>{const s=getEffectiveShift(i,d);return s in H?[s]:[];};
+const eff=(d,i)=>G.sw[d+'|'+i]||getEffectiveShift(i,d);
+const own=(d,i)=>{const s=eff(d,i);return s in H?[s]:[];};
 const sunday=d=>new Date(d+'T00:00:00Z').getUTCDay()===0;
 const left=i=>(G.q[i]||0)-G.picks.filter(p=>p.id===i).length;
 function can(i,d,sh){
@@ -2188,16 +2189,34 @@ function can(i,d,sh){
 const open=(d,sh)=>G.need.find(x=>x.d===d&&x.sh===sh&&!x.by);
 function take(n,i){n.by=i;G.picks.push({d:n.d,sh:n.sh,id:i,type:n.type});}
 function drop(n){G.picks=G.picks.filter(p=>!(p.d===n.d&&p.sh===n.sh&&p.id===n.by&&p.type===n.type));n.by='';}
-/* off day par morning OT, ek din pehle night */
-function pair(i,forceNight){
+/* lagatar 16 ghante se zyada duty to nahi? */
+function rested(i,d){
+ const busy=new Set();
+ for(let k=-2;k<=2;k++){const x=addDays(d,k);[...own(x,i),...otsOf(x,i)].forEach(s=>busy.add(k*3+H[s]));}
+ let run=0;for(let t=-6;t<=8;t++){run=busy.has(t)?run+1:0;if(run>2)return false;}
+ return true;
+}
+const free=(d,i)=>{const e=ent(d,i);return !onLeave(d,i)&&!e.shiftTo&&!e.swapWith&&!otsOf(d,i).length&&!G.sw[d+'|'+i];};
+/* OFF wale din sirf morning OT, mahine me ek hi OFF par, ek din pehle night.
+   mode 0 = pehle se night, 1 = night OT lagakar, 2 = change karke */
+function pair(i,mode){
  for(const d of G.dates){
-  if(getEffectiveShift(i,d)!=='OFF'||otsOf(d,i).length)continue;
+  if(eff(d,i)!=='OFF'||otsOf(d,i).length||left(i)<(mode===1?2:1))continue;
   const p=addDays(d,-1),m=open(d,'A');if(!m)continue;
-  const hasNight=getEffectiveShift(i,p)==='C'||otsOf(p,i).includes('C');
-  if(hasNight){if(left(i)>0&&can(i,d,'A')){take(m,i);return true;}continue;}
-  if(!forceNight||left(i)<2||!p.startsWith(G.ym))continue;
-  const c=open(p,'C');if(!c||!can(i,p,'C'))continue;
-  take(c,i);if(can(i,d,'A')){take(m,i);return true;}drop(c);
+  const night=eff(p,i)==='C'||otsOf(p,i).includes('C');
+  if(mode===0){if(night&&can(i,d,'A')){take(m,i);return true;}continue;}
+  if(night||!p.startsWith(G.ym))continue;
+  if(mode===1){
+   const c=open(p,'C');if(!c||!can(i,p,'C'))continue;
+   take(c,i);if(can(i,d,'A')){take(m,i);return true;}drop(c);continue;
+  }
+  const mine=eff(p,i);if(!['A','B'].includes(mine)||!free(p,i))continue;
+  for(const j of G.ids){
+   if(j===i||eff(p,j)!=='C'||!free(p,j)||G.picks.some(x=>x.d===d&&x.id===j&&x.sh==='A'))continue;
+   G.sw[p+'|'+i]='C';G.sw[p+'|'+j]=mine;
+   if(rested(i,p)&&rested(j,p)&&can(i,d,'A')){G.changes.push({d:p,a:i,b:j,from:mine});take(m,i);return true;}
+   delete G.sw[p+'|'+i];delete G.sw[p+'|'+j];
+  }
  }
  return false;
 }
@@ -2211,14 +2230,14 @@ function demand(){
  return need;
 }
 window.arOpen=function(){
- if(!canEdit())return;
+ if(!isMaster())return;
  openModal(`<h2>🤖 Auto OT Rota</h2><label>Month</label><input type="month" id="arYm" value="${regMonth}"/>
  <div class="row" style="margin-top:10px"><button class="btn btn-sm" onclick="arSetup()">Aage</button><button class="btn btn-sec btn-sm" onclick="closeModal()">Cancel</button></div>`);
 };
 window.arSetup=function(){
  const ym=$('arYm').value;if(!ym)return;
  const dim=new Date(...ym.split('-').map(Number),0).getDate();
- G={ym,picks:[],q:{},dates:[...Array(dim).keys()].map(k=>`${ym}-${String(k+1).padStart(2,'0')}`)};
+ G={ym,picks:[],sw:{},changes:[],q:{},dates:[...Array(dim).keys()].map(k=>`${ym}-${String(k+1).padStart(2,'0')}`)};
  G.need=demand();
  const ids=SLOT_IDS.filter(person),pts={};
  ids.forEach(i=>{pts[i]=calcStats(i,Number(ym.slice(0,4))).points;G.q[i]=0;});
@@ -2232,35 +2251,37 @@ window.arSetup=function(){
 window.arSum=()=>{$('arSum').textContent=[...document.querySelectorAll('.arQ')].reduce((t,x)=>t+(Number(x.value)||0),0);};
 window.arRun=function(){
  document.querySelectorAll('.arQ').forEach(x=>G.q[x.dataset.id]=Math.max(0,Number(x.value)||0));
- G.picks=[];G.need.forEach(n=>n.by='');
+ G.picks=[];G.sw={};G.changes=[];G.need.forEach(n=>n.by='');
  const got={};
- G.ids.forEach(i=>got[i]=pair(i,false));          /* 1. sabko ek night+morning */
- G.ids.forEach(i=>{if(!got[i])got[i]=pair(i,true);}); /* 2. night OT lagakar */
- let more=true;while(more){more=false;G.ids.forEach(i=>{if(pair(i,false))more=true;});} /* 3. aur pairs */
- G.need.forEach(n=>{                                 /* 4. bachi hui OT */
+ /* jiske paas pehle se OFF wali OT hai use dobara nahi */
+ G.ids.forEach(i=>got[i]=G.dates.some(d=>getEffectiveShift(i,d)==='OFF'&&(ent(d,i).ots||[]).length));
+ [0,1,2].forEach(mode=>G.ids.forEach(i=>{if(!got[i])got[i]=pair(i,mode);}));
+ G.need.forEach(n=>{                                 /* bachi hui OT sirf duty wale din */
   if(n.by)return;
   const score=i=>{const day=[...own(n.d,i),...otsOf(n.d,i),n.sh];
-   return (sunday(n.d)&&day.includes('A')&&day.includes('B')?1000:0)+(getEffectiveShift(i,n.d)==='OFF'&&otsOf(n.d,i).length?100:0)-left(i)*10;};
-  const c=G.ids.filter(i=>left(i)>0&&can(i,n.d,n.sh)).sort((a,b)=>score(a)-score(b))[0];
+   return (sunday(n.d)&&day.includes('A')&&day.includes('B')?1000:0)-left(i)*10;};
+  const c=G.ids.filter(i=>left(i)>0&&eff(n.d,i)!=='OFF'&&can(i,n.d,n.sh)).sort((a,b)=>score(a)-score(b))[0];
   if(c)take(n,c);
  });
  const name=i=>esc(slotM(i,G.ym).name),miss=G.need.filter(n=>!n.by);
  openModal(`<h2>Draft — ${esc(fmtMonthName(G.ym))}</h2>
  ${G.ids.map(i=>`<div class="muted">${name(i)}: <b>${G.q[i]-left(i)}/${G.q[i]}</b> OT • Night+Morning ${got[i]?'✅':'❌'}</div>`).join('')}
  ${miss.length?`<div class="alert" style="margin-top:8px">Khali reh gayi (${miss.length}): ${miss.map(n=>`${fmtDate(n.d)} ${n.sh}`).join(', ')}</div>`:''}
+ ${G.changes.length?`<div style="margin-top:8px"><b>🔀 Change:</b>${G.changes.map(c=>`<div>${fmtDate(c.d)} • ${name(c.a)} (${c.from} → C) ⇄ ${name(c.b)} (C → ${c.from})</div>`).join('')}</div>`:''}
  <div style="max-height:35vh;overflow:auto;margin-top:8px">${[...G.picks].sort((a,b)=>a.d.localeCompare(b.d)||H[a.sh]-H[b.sh]).map(p=>`<div style="padding:4px 0;border-top:1px solid var(--border)">${fmtDate(p.d)} • <b>${p.sh}</b> • ${name(p.id)} <span class="muted">(${esc(p.type)})</span>${sunday(p.d)&&[...own(p.d,p.id),...otsOf(p.d,p.id)].sort().join('').includes('AB')?' ⚠️ Sunday A+B':''}</div>`).join('')}</div>
  <div class="row" style="margin-top:10px"><button class="btn btn-green" onclick="arApply()">Confirm &amp; Lagao</button><button class="btn btn-sec" onclick="arOpen()">Cancel</button></div>`);
 };
 window.arApply=function(){
- if(!canEdit()||!G.picks.length||!confirm(`${G.picks.length} OT rota me lagani hain?`))return;
+ if(!isMaster()||!G.picks.length||!confirm(`${G.picks.length} OT rota me lagani hain?`))return;
  const plan={};
+ for(const c of G.changes){const err=planChange(c.d,c.a,getPlanned(c.d,c.a,plan),c.b,plan);if(err)return alert(err+' Dobara draft banao.');}
  G.picks.forEach(p=>{const e=getPlanned(p.d,p.id,plan);setPlanned(p.d,p.id,{...e,ots:[...(e.ots||[]),{shift:p.sh,type:p.type}]},plan);});
  commitPlan(plan,`Auto OT Rota ${fmtMonthName(G.ym)}`);
  addAudit(`Auto OT Rota ${fmtMonthName(G.ym)} (${G.picks.length} OT)`);
  regMonth=G.ym;G.picks=[];closeModal();render();toast('OT lag gayi ✅');
 };
 const prev=renderRegister;
-renderRegister=function(){return (canEdit()?'<div class="card no-print"><button class="btn btn-purple" onclick="arOpen()">🤖 Auto OT Rota banao</button></div>':'')+prev();};
+renderRegister=function(){return (isMaster()?'<div class="card no-print"><button class="btn btn-purple" onclick="arOpen()">🤖 Auto OT Rota banao</button></div>':'')+prev();};
 })();
 </script>
 </body>
